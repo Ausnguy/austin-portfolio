@@ -60,6 +60,7 @@ export const projects = [
         { src: 'talon/risk.webp', label: 'Risk planner', note: 'Fixes ranked by benefit per cost' },
         { src: 'talon/detector.webp', label: 'Detector output', note: 'Real model output on a test photo' },
         { src: 'talon/dispatch.webp', label: 'Crew dispatch', note: 'Demo tickets, simulated dock controls' },
+        { src: 'talon/response.webp', label: 'Response', note: 'Hazards worst first; a person reviews each one' },
       ],
       results: [
         { what: 'Part detector, 17 classes', score: '0.68', unit: 'mAP50-95', test: 'InsPLAD test, 2,626 images' },
@@ -68,6 +69,15 @@ export const projects = [
         { what: 'Vegetation masks', score: '0.84', unit: 'IoU', test: 'PD-Defect, 457 images' },
         { what: 'Flood masks', score: '0.72', unit: 'mIoU', test: 'FloodNet, 525 images' },
         { what: 'Speed, end to end', score: '31', unit: 'FPS', test: '1080p video, RTX 5080' },
+      ],
+      stack: [
+        { group: 'Vision and ML', tools: ['Python', 'PyTorch', 'YOLO', 'U-Net', 'OpenCV', 'timm', 'MobileNetV3', 'NumPy'] },
+        { group: 'Data', tools: ['InsPLAD', 'TTPLA', 'PD-Defect', 'VEPL', 'FloodNet', 'USGS 3DEP LiDAR', 'NAIP imagery', 'OpenStreetMap', 'FEMA', 'LANDFIRE', 'Open-Meteo'] },
+        { group: 'Server and records', tools: ['Python', 'SHA-256 resumable uploads', 'Token auth', 'JSONL / CSV / GeoJSON export', 'falcon hazard-record package', 'Fraud Review module'] },
+        { group: 'Twin and apps', tools: ['three.js', 'Expo', 'Android', 'Operator website'] },
+        { group: 'Hardware', tools: ['ESP32', 'ESP-NOW radio', 'Servo roof', 'CAD dock design'] },
+        { group: 'Tooling', tools: ['uv', 'ruff', 'mypy', 'pytest', 'GitHub CI', 'Claude Code'] },
+        { group: 'Launch film', tools: ['Remotion', 'three.js', 'Playwright', 'ElevenLabs', 'ffmpeg'] },
       ],
       mine: [
         'Built the detector, fault classifier and segmentation models, and scored them on held-out tests',

@@ -3,6 +3,8 @@ import { lazy, Suspense, useState } from 'react';
 import ProjectCard, { StatusBadge } from '../components/ProjectCard';
 import Pipeline from '../components/Pipeline';
 import Architecture from '../components/Architecture';
+import ToolIcon from '../components/ToolIcon';
+import { metaFor } from '../data/toolIcons';
 import { Sheet, Row, Cell, useSheet } from '../components/workbook';
 import { ChevronLeft, GitHubIcon } from '../components/icons';
 import { getProjectBySlug, getFeaturedProjects } from '../data/projects';
@@ -279,13 +281,16 @@ const ProjectDetail = () => {
 
           <Row>
             <Cell id="A4" formula="=GALLERY()" pad={false}>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-px bg-grid">
-                {project.showcase.gallery.map((g) => (
-                  <figure key={g.label} className="bg-paper">
-                    <img src={`${baseUrl}${g.src}`} alt={`${g.label}: ${g.note}`} width="1000" height="563" loading="lazy" className="aspect-video w-full object-cover" />
-                    <figcaption className="px-3 py-2.5 sm:px-4">
-                      <div className="text-[14.5px] font-semibold text-ink">{g.label}</div>
-                      <div className="text-[13px] leading-snug text-muted">{g.note}</div>
+              {/* The first screen runs full width; the rest sit two across. Each opens full size in a new tab. */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-grid">
+                {project.showcase.gallery.map((g, i) => (
+                  <figure key={g.label} className={`bg-paper ${i === 0 ? 'md:col-span-2' : ''}`}>
+                    <a href={`${baseUrl}${g.src}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${g.label} full size`} className="block">
+                      <img src={`${baseUrl}${g.src}`} alt={`${g.label}: ${g.note}`} width="1600" height="900" loading={i < 2 ? 'eager' : 'lazy'} className="aspect-video w-full object-cover" />
+                    </a>
+                    <figcaption className="flex flex-wrap items-baseline gap-x-3 px-4 py-3 sm:px-5">
+                      <span className="text-[15.5px] font-semibold text-ink">{g.label}</span>
+                      <span className="text-[13.5px] leading-snug text-muted">{g.note}</span>
                     </figcaption>
                   </figure>
                 ))}
@@ -330,7 +335,28 @@ const ProjectDetail = () => {
           </Row>
 
           <Row>
-            <Cell id="A7" formula="=MY_PART()">
+            <Cell id="A7" formula="=STACK()">
+              <h2 className="font-sans text-lg font-bold text-ink">Tech stack</h2>
+              <div className="mt-4 grid gap-px border border-grid bg-grid sm:grid-cols-2 lg:grid-cols-3">
+                {project.showcase.stack.map((g) => (
+                  <div key={g.group} className="bg-paper p-4 lg:[&:last-child:nth-child(3n+1)]:col-span-3">
+                    <h3 className="font-sans text-[14.5px] font-bold text-ink">{g.group}</h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2">
+                      {g.tools.map((t) => (
+                        <li key={t} className="flex items-center gap-1.5 text-[14px] text-ink-soft">
+                          <ToolIcon name={t} size={18} />
+                          {metaFor(t).label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </Cell>
+          </Row>
+
+          <Row>
+            <Cell id="A8" formula="=MY_PART()">
               <h2 className="font-sans text-lg font-bold text-ink">My part</h2>
               <ul className="mt-3 space-y-2">
                 {project.showcase.mine.map((t) => (
