@@ -100,6 +100,106 @@ const ProjectDetail = () => {
   ].filter(Boolean);
   let n = 4;
 
+  // Article layout: a headline, a byline and plain paragraphs, with the video, screenshots and diagram set between them.
+  if (project.article) {
+    const art = project.article;
+    const figureFor = (fig) => {
+      if (fig.type === 'video') {
+        return (
+          <figure className="mx-auto my-10 max-w-[56rem]">
+            <div className="media-frame aspect-video">
+              <video src={`${baseUrl}${project.video}`} poster={`${baseUrl}${project.videoPoster}`} controls playsInline preload="metadata" className="h-full w-full object-contain">
+                Your browser can’t play this video.
+              </video>
+            </div>
+            <figcaption className="mt-3 text-center text-[14px] text-muted">{project.videoCaption}</figcaption>
+          </figure>
+        );
+      }
+      if (fig.type === 'image') {
+        return (
+          <figure className="mx-auto my-10 max-w-[56rem]">
+            <img src={`${baseUrl}${fig.src}`} alt={fig.alt} width="1000" height="563" loading="lazy" className="aspect-video w-full rounded-sm border border-grid object-cover" />
+            <figcaption className="mt-3 text-center text-[14px] text-muted">{fig.caption}</figcaption>
+          </figure>
+        );
+      }
+      if (fig.type === 'images') {
+        return (
+          <div className="mx-auto my-10 grid max-w-[56rem] gap-6 sm:grid-cols-2">
+            {fig.items.map((item) => (
+              <figure key={item.src}>
+                <img src={`${baseUrl}${item.src}`} alt={item.alt} width="1000" height="563" loading="lazy" className="aspect-video w-full rounded-sm border border-grid object-cover" />
+                <figcaption className="mt-2.5 text-center text-[14px] text-muted">{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        );
+      }
+      return (
+        <div className="mx-auto my-10 max-w-[62rem]">
+          <Architecture spec={project.architecture.spec} caption={project.architecture.caption} label={project.architecture.label} />
+        </div>
+      );
+    };
+
+    return (
+      <Sheet>
+        <Row>
+          <Cell id="A1" formula={`=PROJECT("${project.shortTitle}")`} className="lg:!p-10">
+            <article>
+              <div className="mx-auto max-w-[44rem]">
+                <Link to="/projects" className="inline-flex min-h-11 md:min-h-0 items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink">
+                  <ChevronLeft />
+                  Projects
+                </Link>
+                <h1 className="mt-5 font-sans text-[2rem] font-bold leading-[1.12] tracking-tight text-ink sm:text-[2.9rem]">{art.headline}</h1>
+                <p className="mt-4 text-[1.3rem] leading-snug text-ink-soft">{art.dek}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-grid py-3 text-[14.5px] text-muted">
+                  <span className="font-semibold text-ink">Austin Nguyen</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{project.date}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{art.readTime}</span>
+                  {project.links.devpost && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <a href={project.links.devpost} target="_blank" rel="noopener noreferrer" className="link font-medium">Devpost</a>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {art.sections.map((section, i) => (
+                <section key={section.heading ?? 'lead'}>
+                  <div className="mx-auto max-w-[44rem]">
+                    {section.heading && <h2 className="mt-14 font-sans text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">{section.heading}</h2>}
+                    {section.paras.map((para, j) => (
+                      <p key={para} className={`mt-5 leading-[1.75] text-ink ${i === 0 && j === 0 ? 'text-[1.3rem] leading-[1.6]' : 'text-[1.1875rem]'}`}>
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                  {section.figure && figureFor(section.figure)}
+                </section>
+              ))}
+            </article>
+          </Cell>
+        </Row>
+
+        {moreProjects.length > 0 && (
+          <Row>
+            {moreProjects.map((p, i) => (
+              <Cell key={p.id} id={`${'AEI'[i]}2`} span="col-span-12 md:col-span-4" formula={`=PROJECT("${p.shortTitle}")`}>
+                <ProjectCard project={p} compact />
+              </Cell>
+            ))}
+          </Row>
+        )}
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet>
       {/* Title and facts */}
@@ -140,7 +240,7 @@ const ProjectDetail = () => {
       </Row>
 
       {/* Headline numbers first, so the result is the first thing after the title */}
-      {project.metrics && !project.showcase && (
+      {project.metrics && (
         <Row>
           {project.metrics.map((m, i) => (
             <Cell
@@ -188,7 +288,7 @@ const ProjectDetail = () => {
         </Row>
       )}
       {/* TL;DR: the whole project in three cells */}
-      {project.tldr && !project.story && !project.showcase && (
+      {project.tldr && !project.story && (
         <Row>
           {['Problem', 'What was built', 'Result'].map((label, i) => (
             <Cell key={label} id={`${'AEI'[i]}2`} span="col-span-12 md:col-span-4" formula={`=TLDR(${i + 1})`} className={i === 2 ? 'bg-accent-wash/40' : ''}>
@@ -249,109 +349,8 @@ const ProjectDetail = () => {
         </Row>
       )}
 
-      {/* Short visual layout: what works and what doesn't, real screens, how it fits together, a results table, my part */}
-      {project.showcase && (
-        <>
-          <Row>
-            <Cell id="A3" span="col-span-12 md:col-span-6" formula="=WORKS()">
-              <h2 className="font-sans text-lg font-bold text-ink">Works today</h2>
-              <ul className="mt-3 space-y-2.5">
-                {project.showcase.works.map((t) => (
-                  <li key={t} className="flex gap-2.5 text-[15.5px] leading-snug text-ink">
-                    <span aria-hidden="true" className="mt-px font-bold text-accent-ink">✓</span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </Cell>
-            <Cell id="H3" span="col-span-12 md:col-span-6" formula="=NOT_YET()">
-              <h2 className="font-sans text-lg font-bold text-ink">Not yet</h2>
-              <ul className="mt-3 space-y-2.5">
-                {project.showcase.notYet.map((t) => (
-                  <li key={t} className="flex gap-2.5 text-[15.5px] leading-snug text-ink-soft">
-                    <span aria-hidden="true" className="mt-px font-bold text-muted">–</span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </Cell>
-          </Row>
-
-          <Row>
-            <Cell id="A4" formula="=GALLERY()" pad={false}>
-              {/* The first screen runs full width; the rest sit two across. Each opens full size in a new tab. */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-grid">
-                {project.showcase.gallery.map((g, i) => (
-                  <figure key={g.label} className={`bg-paper ${i === 0 ? 'md:col-span-2' : ''}`}>
-                    <a href={`${baseUrl}${g.src}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${g.label} full size`} className="block">
-                      <img src={`${baseUrl}${g.src}`} alt={`${g.label}: ${g.note}`} width="1600" height="900" loading={i < 2 ? 'eager' : 'lazy'} className="aspect-video w-full object-cover" />
-                    </a>
-                    <figcaption className="flex flex-wrap items-baseline gap-x-3 px-4 py-3 sm:px-5">
-                      <span className="text-[15.5px] font-semibold text-ink">{g.label}</span>
-                      <span className="text-[13.5px] leading-snug text-muted">{g.note}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </Cell>
-          </Row>
-
-          <Row>
-            <Cell id="A5" formula="=ARCHITECTURE()">
-              <h2 className="mb-4 font-sans text-lg font-bold text-ink">How it fits together</h2>
-              <Architecture spec={project.architecture.spec} caption={project.architecture.caption} label={project.architecture.label} />
-            </Cell>
-          </Row>
-
-          <Row>
-            <Cell id="A6" formula="=RESULTS()" className="!p-0">
-              <h2 className="px-4 pt-4 pb-3 font-sans text-lg font-bold text-ink sm:px-6">How well it works</h2>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] text-left text-[14.5px]">
-                  <thead>
-                    <tr className="border-y border-grid bg-head/60 text-[12.5px] text-muted">
-                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">What it does</th>
-                      <th scope="col" className="px-4 py-2 font-medium">Result</th>
-                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-grid">
-                    {project.showcase.results.map((r) => (
-                      <tr key={r.what}>
-                        <td className="px-4 py-2.5 text-ink sm:px-6">{r.what}</td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          <span className="font-sans text-lg font-bold text-ink">{r.score}</span>{' '}
-                          <span className="text-[13px] text-muted">{r.unit}</span>
-                        </td>
-                        <td className="px-4 py-2.5 text-ink-soft sm:px-6">{r.test}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="px-4 py-3 text-[13px] text-muted sm:px-6">Scores run from 0 to 1, and higher is better. All were measured on photos the AI never trained on, not on footage from our own drone.</p>
-            </Cell>
-          </Row>
-
-          <Row>
-            <Cell id="A7" formula="=MY_PART()">
-              <h2 className="font-sans text-lg font-bold text-ink">My part</h2>
-              <ul className="mt-3 space-y-2">
-                {project.showcase.mine.map((t) => (
-                  <li key={t} className="relative pl-5 text-[15.5px] leading-snug text-ink">
-                    <span aria-hidden="true" className="absolute left-0 top-[0.55em] h-1.5 w-1.5 rounded-full bg-accent" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[14px] leading-relaxed text-muted">{project.showcase.mineNote}</p>
-            </Cell>
-          </Row>
-        </>
-      )}
-
       {/* Case study */}
-      {caseStudy && !project.showcase && (
+      {caseStudy && (
         <>
           {!project.story && (
             <CaseRow n={n++} label="The problem" formula="=PROBLEM()">

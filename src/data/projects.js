@@ -6,7 +6,6 @@ export const projects = [
   {
     id: 8,
     slug: 'project-talon',
-    layout: 'showcase',
     role: 'Built the AI models, hazard records and LiDAR prototype, and made the launch film. Team of 4',
     tldr: [
       'Hurricane Beryl left about 2.1 million Houston customers without power; hazards are often found only after an outage.',
@@ -41,43 +40,71 @@ export const projects = [
         ],
       },
     },
-    // Short, visual page: what works, what doesn't, real screens, a results table, my part.
-    showcase: {
-      works: [
-        'Finds 17 kinds of line hardware in images and video',
-        'Flags one fault type, with 0 false alarms in 31 normal crops',
-        'Turns findings into reviewed hazard records and ticket drafts',
-        'Dock radio link tested on two ESP32 boards',
+    // Written like a short article: headline, byline, plain paragraphs, figures set between them.
+    article: {
+      headline: 'What if the power company could spot the problem before the lights went out?',
+      dek: 'An 18-hour hackathon project about Hurricane Beryl, a drone in a box, and teaching a computer to inspect power lines.',
+      readTime: '4 min read',
+      sections: [
+        {
+          paras: [
+            'In July 2024, Hurricane Beryl left about 2.1 million Houston electric customers without power. A lot of them waited days.',
+            'Afterward, the state’s review of the storm pointed at something frustrating: many of the problems were things a person could have seen coming. Trees growing too close to the wires. Hardware that had worn out. But the usual ways of checking, like satellite photos, aerial laser scans and customer outage calls, can be months apart. So problems often get found after the power is already out.',
+          ],
+        },
+        {
+          heading: 'The idea',
+          paras: [
+            'At the UH Code Coogs Hackathon, my team had about 18 hours to try something different: a small drone that lives in a box right next to the power line. On a schedule, the roof opens, the drone flies along the wires, films them, and comes home.',
+            'Software then watches the footage and flags anything that looks wrong, like a worn part or a branch creeping toward a wire. A person looks at every flag before anyone acts on it. TALON is meant to help inspectors, not replace them.',
+          ],
+          figure: { type: 'video' },
+        },
+        {
+          heading: 'Teaching a computer to inspect',
+          paras: [
+            'This was my part. I built the AI that looks at a photo of a power line and picks out what’s on it. It can find 17 kinds of hardware, from insulators to the little spirals that keep wires from swinging, and it can outline cables, towers, trees and floodwater.',
+            'For one kind of fault, a rusting part on an insulator, it caught about 9 out of 10 bad ones in testing and raised no false alarms on the 31 healthy ones we checked. It’s picky on purpose. It only calls something faulty if it has to see the problem in 3 of 5 video frames, and for every part it can’t judge reliably, it says “needs a human look” instead of guessing.',
+          ],
+          figure: { type: 'image', src: 'talon/detector.webp', alt: 'The AI drawing a box around a spiral damper on a power line, with a label saying damage is not assessed', caption: 'Real output from the AI on a test photo. The blue box means “found it, but a person should judge the condition.”' },
+        },
+        {
+          heading: 'Seeing the whole grid',
+          paras: [
+            'My teammates built a 3D version of Houston’s power grid from public laser-scan data. You can fly down to a real stretch of line, see which trees touch the wires, replay Beryl’s winds, and watch where floodwater spreads.',
+            'It also ranks fixes by how much risk each one removes per dollar, and lets a person accept or reject every finding. The dollar figures there are placeholders for the demo, not real utility numbers.',
+          ],
+          figure: {
+            type: 'images',
+            items: [
+              { src: 'talon/vegetation.webp', alt: 'The 3D twin showing tree canopy touching a power line', caption: 'Trees that touch a wire' },
+              { src: 'talon/flood.webp', alt: 'The 3D twin showing floodwater spreading from a bayou', caption: 'Floodwater spreading from a bayou' },
+            ],
+          },
+        },
+        {
+          heading: 'How it all connects',
+          paras: [
+            'Here is the whole chain on one page, from the drone to the crew’s phone.',
+          ],
+          figure: { type: 'diagram' },
+        },
+        {
+          heading: 'What’s real, and what isn’t',
+          paras: [
+            'No drone has flown a mission yet. The dock is a design, and the radio link between its two small circuit boards has been tested on a desk. The AI has only been tested on public photo collections, many from other countries, not on Houston lines or our own footage.',
+            'It also can’t spot fallen trees, leaning poles or downed wires. We tried, and it wasn’t good enough to claim. And the demo’s costs and risk numbers are modelled, not utility data.',
+            'We would rather say that plainly than oversell a prototype.',
+          ],
+        },
+        {
+          heading: 'Who built what',
+          paras: [
+            'I built and tested the AI models, turned each finding into a record a person can review, prototyped measuring tree-to-wire distance with laser-scan data, and made the launch film above.',
+            'Wali Lambert built the dock’s radio link, the 3D twin and the crew phone app. Sakina Saifuddin and Aayan Khan built the website and documentation.',
+          ],
+        },
       ],
-      notYet: [
-        'No drone flight, and nothing tested on our own footage',
-        'Only one fault type passes the accuracy gate',
-        'No fallen-tree, leaning-pole or downed-line detection',
-        'Twin costs and risk values are modelled, not utility data',
-      ],
-      gallery: [
-        { src: 'talon/network.webp', label: 'Network', note: 'Four corridors on Houston’s grid, by modelled risk' },
-        { src: 'talon/vegetation.webp', label: 'Vegetation', note: 'Canopy touching a conductor, with a review decision' },
-        { src: 'talon/flood.webp', label: 'Flood', note: 'Water spreading from a mapped bayou' },
-        { src: 'talon/risk.webp', label: 'Risk planner', note: 'Fixes ranked by benefit per cost' },
-        { src: 'talon/detector.webp', label: 'Detector output', note: 'Real model output on a test photo' },
-        { src: 'talon/dispatch.webp', label: 'Crew dispatch', note: 'Demo tickets, simulated dock controls' },
-        { src: 'talon/response.webp', label: 'Response', note: 'Hazards worst first; a person reviews each one' },
-      ],
-      results: [
-        { what: 'Finds 17 kinds of power-line hardware in photos', score: '0.68', unit: 'out of 1', test: 'Held-out test photos' },
-        { what: 'Catches a rusted insulator part', score: '91%', unit: 'caught', test: 'No false alarms on 31 healthy parts' },
-        { what: 'Outlines cables and towers', score: '0.81', unit: 'out of 1', test: 'Held-out test photos' },
-        { what: 'Outlines trees and vegetation', score: '0.84', unit: 'out of 1', test: 'Held-out test photos' },
-        { what: 'Outlines flooded areas', score: '0.72', unit: 'out of 1', test: 'Held-out test photos' },
-        { what: 'Speed on HD video', score: '31', unit: 'frames/sec', test: 'Fast enough to run live' },
-      ],
-      mine: [
-        'Built the AI that spots power-line hardware, flags faults and outlines trees and cables, and tested it on photos it had never seen',
-        'Turned each finding into a reviewable record, and prototyped measuring how close trees get to the wires with LiDAR',
-        'Made the launch film',
-      ],
-      mineNote: 'Teammates built the dock and its radio link, the 3D twin, the crew phone app, the website and the docs.',
     },
     title: 'Project TALON: Power-Line Inspection',
     shortTitle: 'Project TALON',
