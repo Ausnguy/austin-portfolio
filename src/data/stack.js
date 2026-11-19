@@ -31,7 +31,7 @@ export const stack = [
         name: 'PyTorch',
         uses: [
           { where: 'mnist-digit-recognition', did: 'Neural network digit classifier, ~96–98% test accuracy' },
-          { where: 'project-talon', did: 'Part detector (mAP50-95 0.70), fault classifier and U-Net segmentation masks for power-line footage', team: true },
+          { where: 'project-talon', did: 'Part detector (mAP50-95 0.68), fault classifier and U-Net segmentation masks for power-line footage', team: true },
         ],
       },
       { name: 'NumPy', uses: [{ where: 'casequest-2026', did: 'Logistic regression written from scratch (Newton’s method, ridge)', team: true }] },
