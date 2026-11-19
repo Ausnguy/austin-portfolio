@@ -27,7 +27,13 @@ export const stack = [
   {
     discipline: 'Machine learning',
     tools: [
-      { name: 'PyTorch', uses: [{ where: 'mnist-digit-recognition', did: 'Neural network digit classifier, ~96–98% test accuracy' }] },
+      {
+        name: 'PyTorch',
+        uses: [
+          { where: 'mnist-digit-recognition', did: 'Neural network digit classifier, ~96–98% test accuracy' },
+          { where: 'project-talon', did: 'Part detector (mAP50-95 0.70), fault classifier and U-Net segmentation masks for power-line footage', team: true },
+        ],
+      },
       { name: 'NumPy', uses: [{ where: 'casequest-2026', did: 'Logistic regression written from scratch (Newton’s method, ridge)', team: true }] },
       { name: 'Decision trees & random forests', uses: [{ where: 'exp:CMU Tepper Summit', did: 'Customer churn prediction models in Python' }] },
       { name: 'scikit-learn + XGBoost', uses: [{ where: 'exp:HPE', did: 'Forecasting pipeline that backtests 8 statistical and ML models across 14 fiscal quarters' }] },
@@ -53,7 +59,13 @@ export const stack = [
           { where: 'interdomain', did: 'Live routing dashboard' },
         ],
       },
-      { name: 'Three.js / React Three Fiber', uses: [{ where: 'site', did: '3D experience chart, company models and project thumbnails' }] },
+      {
+        name: 'Three.js / React Three Fiber',
+        uses: [
+          { where: 'site', did: '3D experience chart, company models and project thumbnails' },
+          { where: 'project-talon', did: '3D drone, street and scan shots in the launch film (the TALON Twin itself was a teammate’s)', team: true },
+        ],
+      },
       { name: 'Recharts', uses: [{ where: 'interdomain', did: 'Updates-per-minute and top-ASN charts' }] },
       { name: 'React Native / Expo', uses: [{ where: 'casequest-2026', did: 'Field engineer phone app', team: true }] },
       { name: 'HTML Canvas', uses: [{ where: 'casequest-2026', did: 'Hand-built 3D site map and charts, no 3D library', team: true }] },

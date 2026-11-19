@@ -122,6 +122,9 @@ const ProjectDetail = () => {
             {project.links.demo && (
               <a href={project.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Live demo</a>
             )}
+            {project.links.devpost && (
+              <a href={project.links.devpost} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Devpost</a>
+            )}
           </div>
         </Cell>
         <Cell id="I1" span="col-span-12 lg:col-span-4" pad={false} formula={`=INFO("${project.shortTitle}")`}>

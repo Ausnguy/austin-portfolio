@@ -43,6 +43,13 @@ export const toolMeta = {
   'React Native': { slug: 'react', label: 'React Native' },
   Expo: { slug: 'expo', label: 'Expo' },
   HackerRank: { slug: 'hackerrank', label: 'HackerRank' },
+  YOLO: { mono: 'YO', label: 'YOLO', color: '#111F68' },
+  'U-Net': { mono: 'UN', label: 'U-Net', color: '#EE4C2C' },
+  OpenCV: { mono: 'CV', label: 'OpenCV', color: '#5C3EE8' },
+  ESP32: { mono: 'ES', label: 'ESP32', color: '#E7352C' },
+  'three.js': { slug: 'threedotjs', label: 'three.js' },
+  Android: { mono: 'An', label: 'Android', color: '#3DDC84', ink: '#1D2329' },
+  Remotion: { mono: 'Rm', label: 'Remotion', color: '#0B84F3' },
 };
 
 export const iconSlugs = [...new Set(Object.values(toolMeta).map((m) => m.slug).filter(Boolean))];

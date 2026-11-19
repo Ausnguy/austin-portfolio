@@ -46,7 +46,7 @@ export const lookupSkill = (question) => {
 
 // Exact answers for the questions people ask most, built straight from the data files.
 
-const NAMED_PROJECT = /\b(parvius|casequest|interdomain|mnist|bny|bp|toolandmore|amazon)\b/i;
+const NAMED_PROJECT = /\b(talon|hackathon|parvius|casequest|interdomain|mnist|bny|bp|toolandmore|amazon)\b/i;
 const ref = (sheet, name) => `${sheet}!${name.replace(/\W+/g, '_')}`;
 
 export const lookupIntent = (question) => {
@@ -92,6 +92,7 @@ export const lookupIntent = (question) => {
 
 // "Tell me about Parvius" and "what's your best project?": answered from the project data, never opinion.
 const PROJECT_KEYS = [
+  [/\b(talon|code coogs|hackathon|drone)\b/i, 'project-talon'],
   [/\b(parvius|casequest|case quest)\b/i, 'casequest-2026'],
   [/\binterdomain\b/i, 'interdomain'],
   [/\b(mnist|digit)\b/i, 'mnist-digit-recognition'],

@@ -36,6 +36,7 @@ const ProjectTable = ({ projects }) => (
                 <Link to={`/projects/${p.slug}`} className="link text-[13px]">Case study</Link>
                 {p.links.github && <a href={p.links.github} target="_blank" rel="noopener noreferrer" className="link text-[13px]">Code</a>}
                 {p.links.demo && <a href={p.links.demo} target="_blank" rel="noopener noreferrer" className="link text-[13px]">Live demo</a>}
+                {p.links.devpost && <a href={p.links.devpost} target="_blank" rel="noopener noreferrer" className="link text-[13px]">Devpost</a>}
               </div>
             </td>
           </tr>

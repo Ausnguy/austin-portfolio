@@ -4,6 +4,170 @@
 export const projects = [
 
   {
+    id: 8,
+    slug: 'project-talon',
+    role: 'Team of 4: built the part detector, fault classifier, segmentation models, review server and LiDAR clearance prototype, and made the launch film',
+    tldr: [
+      'Hurricane Beryl left more than 2.1 million Houston customers without power, and utilities often find grid hazards only after an outage.',
+      'TALON, a drone that lives in a dock beside the power line, films the route and runs AI that flags failing hardware and vegetation near the wires. A person reviews every finding.',
+      'Part detector mAP50-95 0.70 and fault recall 0.91 on locked test sets, built in 18.5 hours. Not yet tested on Houston footage or a full autonomous flight.',
+    ],
+    architecture: {
+      label: 'Architecture of TALON: a drone and dock send footage to a Python vision pipeline of a quality gate, YOLO part detector, fault classifier and U-Net masks. Findings become hazard records with a LiDAR clearance check, then go to a review server where a person accepts or rejects them. The accepted findings feed the 3D digital twin and the crew dispatch demo.',
+      caption: 'Arrows show which way data moves. The two-way arrow means the twin and the crew app read and write the same tickets.',
+      spec: {
+        zones: [
+          { title: 'Dock and drone', subtitle: 'Prototype, bench-tested', nodes: ['dock'] },
+          { title: 'Detection pipeline', subtitle: 'Python, offline on a GPU', nodes: ['vision', 'records'] },
+          { title: 'Review and use', subtitle: 'A person signs off first', hub: true, nodes: ['review', 'twin', 'crew'] },
+        ],
+        nodes: {
+          dock: { name: 'Dock and drone', lines: ['Tabletop dock with an opening', 'roof. Gate and drone talk over', 'a radio link, tested on the bench', 'with two boards'], tools: ['ESP32'] },
+          vision: { name: 'Vision models', lines: ['Blur and noise quality gate, then', 'a 17-class part detector and a', 'gated fault classifier. A fault', 'counts after 3 of 5 frames.', 'U-Net masks for cable, tower,', 'vegetation and flood'], tools: ['PyTorch', 'YOLO', 'OpenCV'] },
+          records: { name: 'Hazard records', lines: ['Each finding becomes a record.', 'LiDAR gives vegetation-to-wire', 'distance in metres, using a', 'modelled wire'], tools: ['Python'] },
+          review: { name: 'Review server', lines: ['A person accepts or rejects each', 'finding. Severity is a triage', 'guide and is never set to', 'critical automatically'], tools: ['Python'] },
+          twin: { name: 'TALON Twin', lines: ['3D Houston grid from real LiDAR', 'and imagery: risk planner,', 'Beryl wind replay, flood zones,', 'pole loads'], tools: ['three.js'] },
+          crew: { name: 'Crew dispatch demo', lines: ['Tickets from Detected to', 'Verified, shared by the server,', 'the twin and the phone app.', 'Nothing contacts a real crew'], tools: ['Android'] },
+        },
+        edges: [
+          { from: 'dock', to: 'vision', label: 'footage', labelCenter: true },
+          { from: 'vision', to: 'records' },
+          { from: 'records', to: 'review', label: 'hazard records', labelCenter: true },
+          { from: 'review', to: 'twin' },
+          { from: 'twin', to: 'crew', both: true, label: 'same tickets' },
+        ],
+      },
+    },
+    story: {
+      case: {
+        headline: 'Hurricane Beryl left more than 2.1 million Houston customers without power.',
+        points: [
+          'Restoration cost about $1.1 billion.',
+          'Utilities find trees near lines, damaged hardware and leaning poles through satellite imagery, aerial LiDAR and outage reports, which can be months apart.',
+          'The Texas PUC’s Beryl report recommends analytics-based vegetation management.',
+        ],
+        note: 'Our goal at the UH Code Coogs Hackathon: build decision support that finds hazards before the lights go out, and keep a person in charge of every call.',
+      },
+      solution: {
+        headline: 'A drone in a dock beside the line, AI on the footage, and a human reviewing every finding.',
+        points: [
+          'The drone flies the route and the models flag failing hardware and vegetation near the wires.',
+          'Every finding goes to a person for review before anything is acted on.',
+          'A 3D digital twin of Houston’s grid models the risk and what each fix costs.',
+        ],
+      },
+      built: [
+        { title: 'Detection and segmentation', who: 'The models I built', body: 'A part detector for 17 kinds of line hardware, a gated fault classifier, and U-Net masks for cable, tower, vegetation and flood.' },
+        { title: 'Review server', who: 'For the reviewer', body: 'Every finding becomes a hazard record. A person accepts or rejects it, with token auth, hash-checked uploads and CSV, JSONL and GeoJSON export.' },
+        { title: 'TALON Twin and crew demo', who: 'Built by teammates', body: 'A 3D Houston view with a risk planner, Beryl wind replay and flood zones, plus a demo crew app that shares the same tickets.' },
+      ],
+    },
+    decisions: [
+      {
+        title: 'Flag a fault only after 3 of 5 frames agree',
+        why: 'A single frame is easy to fool with blur or glare, so the same fault has to appear in 3 of 5 frames before it is flagged. The fault test had 0 false alarms in 31 normal crops.',
+      },
+      {
+        title: 'A person reviews everything, and severity is never auto-critical',
+        why: 'Severity is a triage guide only. TALON is decision support for inspectors, not an autonomous safety system, so it never sets a finding to critical on its own.',
+      },
+      {
+        title: 'Claim only what passes the accuracy gate',
+        why: 'Only one fault class (polymer insulator upper shackle) passes, so every other part shows REVIEW. We make no claim about fallen trees, leaning poles or downed lines.',
+      },
+    ],
+    title: 'Project TALON: Power-Line Inspection',
+    shortTitle: 'Project TALON',
+    date: 'Nov 2026',
+    highlight: 'Part detector mAP50-95 0.70 and fault recall 0.91, built in 18.5 hours',
+    description:
+      'A drone in a dock beside the power line films the route, and AI flags failing hardware and vegetation near the wires. A person reviews every finding, and a 3D twin of Houston’s grid models the risk. Built at the UH Code Coogs Hackathon 2026.',
+    category: 'Full-Stack',
+    tags: ['Computer Vision', 'Machine Learning', 'Hardware', 'Hackathon'],
+    tools: ['Python', 'PyTorch', 'YOLO', 'U-Net', 'OpenCV', 'three.js', 'ESP32', 'Remotion'],
+    featured: true,
+    spotlight: true,
+    image: '/austin-portfolio/thumbs/talon.webp',
+    pipeline: [
+      { name: 'Dock and drone', detail: 'ESP32 dock with an opening roof; radio link bench-tested' },
+      { name: 'Quality gate', detail: 'Blur and noise check before any model runs' },
+      { name: 'Detect and segment', detail: '17-class YOLO part detector, fault classifier, U-Net masks' },
+      { name: 'Hazard records', detail: '3-of-5-frame rule, LiDAR clearance in metres' },
+      { name: 'Human review', detail: 'Accept or reject; severity never auto-critical' },
+      { name: 'Twin and crew demo', detail: '3D risk planner and shared tickets' },
+    ],
+    video: 'talon/talon-launch.mp4',
+    videoLoop: 'talon/talon-loop.mp4',
+    videoLoopPoster: 'talon/loop-poster.jpg',
+    videoPoster: 'talon/poster.jpg',
+    videoCaption: '1:51 launch film I made in Remotion and three.js. Concept renders, bench tests and simulated data are labelled on screen.',
+    event: 'UH Code Coogs Hackathon 2026, Nov 13, 2026 (18.5 hours)',
+    team: ['Austin Nguyen', 'Wali Lambert', 'Sakina Saifuddin', 'Aayan Khan'],
+    links: {
+      github: null,
+      demo: null,
+      devpost: 'https://devpost.com/software/project-talon-12twbi',
+      caseStudy: true,
+    },
+    metrics: [
+      { display: '2.1M', label: 'Houston customers without power after Hurricane Beryl' },
+      { value: 0.70, decimals: 2, label: 'part detector mAP50-95 on a locked test set (17 classes)' },
+      { value: 0.91, decimals: 2, label: 'recall on the one fault class that passes the gate, with 0 false alarms in 31 normal crops' },
+      { value: 0.81, decimals: 2, label: 'mIoU for cable and tower masks' },
+      { display: '~31 FPS', label: 'end to end on 1080p video (RTX 5080)' },
+    ],
+    caseStudy: {
+      problem:
+        'On July 8, 2024, Hurricane Beryl left more than 2.1 million Houston electric customers without power, and restoration cost about $1.1 billion. Utilities find hazards such as trees near lines, damaged hardware and leaning poles through satellite imagery, aerial LiDAR and customer outage reports. Those can be months apart, so hazards are often found after the power is already out. The Texas PUC’s Beryl report recommends analytics-based vegetation management.',
+      approach:
+        'TALON is decision support for power-line inspection, not an autonomous safety system. A drone lives in a tabletop dock beside the line (a prototype; the gate and drone talk over a radio link bench-tested on two ESP32 boards). Footage passes a blur and noise quality gate, then a YOLO part detector, a gated fault classifier and tracking, and a fault is flagged only after it appears in 3 of 5 frames. U-Net masks cover cable, tower, vegetation and flood. A LiDAR clearance prototype measures vegetation-to-wire distance in metres from public 2018 USGS LiDAR using a modelled wire. Every finding becomes a hazard record that a person reviews and signs off. A teammate built the TALON Twin, an interactive 3D Houston view with a risk and investment planner, a Beryl wind replay, FEMA flood zones and pole loads, plus a demo crew app that shares tickets with it. A bonus Fraud Review module compares contractor inspection reports with drone footage records on synthetic data. I built the core detector, fault classifier, segmentation models and review server (started before the event), and at the hackathon added the hazard-record package, the LiDAR clearance prototype, model evaluations, a simulated mission runner and the Fraud Review module. I also made the launch film.',
+      results:
+        'Part detector (17 classes): mAP50-95 0.682 for the shipped model and 0.704 for a later one (mAP50 0.876), on the InsPLAD locked test set. Fault flag (polymer insulator upper shackle): recall 0.91 on 33 samples, with 0 false alarms in 31 normal crops. Cable and tower masks: mIoU 0.811 on TTPLA. Vegetation and conductor masks: mIoU 0.734 on PD-Defect (vegetation IoU 0.840). Flood masks: mIoU 0.718 on 525 FloodNet images. The pipeline runs at about 31 FPS end to end on 1080p video on an RTX 5080.',
+      improvements:
+        'The limits are real. Only one fault class passes the accuracy gate, so every other part shows REVIEW, and we claim no reliable detection of fallen trees, leaning poles or downed lines. The models were not trained or tested on Houston corridor footage or our own drone footage. The dock does not yet fly itself end to end. The LiDAR clearance result depends heavily on the assumed wire height and is not validated, and the twin’s costs and risk values are modelled or placeholder numbers. Next is real corridor footage, more fault classes through the gate, and a full dock-to-landing flight.',
+      lessons: [
+        {
+          title: 'Keep a person in the loop',
+          body: 'Every finding is reviewed and signed off, and severity is a triage heuristic that is never set to critical automatically.',
+        },
+        {
+          title: 'Gate what you claim',
+          body: 'A part only gets a fault label if it passes an accuracy check. The rest show REVIEW instead of a guess.',
+        },
+        {
+          title: 'Label what is simulated',
+          body: 'Concept renders, bench tests and modelled numbers are marked on screen in the film and in the twin, so no one mistakes them for field results.',
+        },
+        {
+          title: 'Tell a launch story in code',
+          body: 'I built the launch film in Remotion (React and TypeScript) timed to the beat, with three.js shots, Playwright captures of the live twin, ElevenLabs narration and ffmpeg mastering.',
+        },
+      ],
+      techStack: {
+        'Vision and machine learning': [
+          'Python, PyTorch, Ultralytics YOLO, timm, OpenCV',
+          'U-Net segmentation (segmentation-models)',
+          'Datasets: InsPLAD, TTPLA, PD-Defect, VEPL, FloodNet',
+          'USGS 3DEP LiDAR, NAIP imagery, OpenStreetMap',
+        ],
+        'Review server': [
+          'Python standard-library server with token auth and hash-checked uploads',
+          'JSONL, CSV and GeoJSON export',
+        ],
+        'Twin, crew app and hardware (teammates)': [
+          'three.js browser digital twin',
+          'Android crew app sharing tickets with the twin',
+          'ESP32 boards, ESP-NOW radio, servo-driven dock roof',
+        ],
+        'Tooling and launch film': [
+          'uv, ruff, mypy, 43 test files, CI on every push, Claude Code',
+          'Remotion 4 and three.js for the film, Playwright captures, ElevenLabs voiceover, ffmpeg',
+        ],
+      },
+    },
+  },
+
+  {
     id: 7,
     slug: 'marketstreet',
     role: 'Team lead (team of 6): came up with the idea, managed the project and led development',
@@ -227,7 +391,6 @@ export const projects = [
     tags: ['Machine Learning', 'Full-Stack', 'Mobile', 'Case Competition'],
     tools: ['Python', 'NumPy', 'TypeScript', 'Redis', 'Vercel', 'Expo', 'React Native', 'WebGPU'],
     featured: true,
-    spotlight: true,
     image: '/austin-portfolio/casequest/poster.jpg',
     pipeline: [
       { name: 'Case workbook', detail: 'Readings, stop events and assets for 6 sites and 18 machines' },
