@@ -3,8 +3,6 @@ import { lazy, Suspense, useState } from 'react';
 import ProjectCard, { StatusBadge } from '../components/ProjectCard';
 import Pipeline from '../components/Pipeline';
 import Architecture from '../components/Architecture';
-import ToolIcon from '../components/ToolIcon';
-import { metaFor } from '../data/toolIcons';
 import { Sheet, Row, Cell, useSheet } from '../components/workbook';
 import { ChevronLeft, GitHubIcon } from '../components/icons';
 import { getProjectBySlug, getFeaturedProjects } from '../data/projects';
@@ -307,14 +305,14 @@ const ProjectDetail = () => {
 
           <Row>
             <Cell id="A6" formula="=RESULTS()" className="!p-0">
-              <h2 className="px-4 pt-4 pb-3 font-sans text-lg font-bold text-ink sm:px-6">Measured results</h2>
+              <h2 className="px-4 pt-4 pb-3 font-sans text-lg font-bold text-ink sm:px-6">How well it works</h2>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[34rem] text-left text-[14.5px]">
                   <thead>
                     <tr className="border-y border-grid bg-head/60 text-[12.5px] text-muted">
-                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">Model</th>
-                      <th scope="col" className="px-4 py-2 font-medium">Score</th>
-                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">Test set</th>
+                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">What it does</th>
+                      <th scope="col" className="px-4 py-2 font-medium">Result</th>
+                      <th scope="col" className="px-4 py-2 font-medium sm:px-6">Notes</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-grid">
@@ -331,32 +329,12 @@ const ProjectDetail = () => {
                   </tbody>
                 </table>
               </div>
+              <p className="px-4 py-3 text-[13px] text-muted sm:px-6">Scores run from 0 to 1, and higher is better. All were measured on photos the AI never trained on, not on footage from our own drone.</p>
             </Cell>
           </Row>
 
           <Row>
-            <Cell id="A7" formula="=STACK()">
-              <h2 className="font-sans text-lg font-bold text-ink">Tech stack</h2>
-              <div className="mt-4 grid gap-px border border-grid bg-grid sm:grid-cols-2 lg:grid-cols-3">
-                {project.showcase.stack.map((g) => (
-                  <div key={g.group} className="bg-paper p-4 lg:[&:last-child:nth-child(3n+1)]:col-span-3">
-                    <h3 className="font-sans text-[14.5px] font-bold text-ink">{g.group}</h3>
-                    <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2">
-                      {g.tools.map((t) => (
-                        <li key={t} className="flex items-center gap-1.5 text-[14px] text-ink-soft">
-                          <ToolIcon name={t} size={18} />
-                          {metaFor(t).label}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </Cell>
-          </Row>
-
-          <Row>
-            <Cell id="A8" formula="=MY_PART()">
+            <Cell id="A7" formula="=MY_PART()">
               <h2 className="font-sans text-lg font-bold text-ink">My part</h2>
               <ul className="mt-3 space-y-2">
                 {project.showcase.mine.map((t) => (
