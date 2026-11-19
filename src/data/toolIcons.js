@@ -50,6 +50,16 @@ export const toolMeta = {
   'three.js': { slug: 'threedotjs', label: 'three.js' },
   Android: { mono: 'An', label: 'Android', color: '#3DDC84', ink: '#1D2329' },
   Remotion: { mono: 'Rm', label: 'Remotion', color: '#0B84F3' },
+  'Python stdlib': { slug: 'python', label: 'Python stdlib' },
+  PlatformIO: { mono: 'PIO', label: 'PlatformIO', color: '#F5822A', ink: '#1D2329' },
+  'C++': { mono: 'C++', label: 'C++', color: '#00599C' },
+  JavaScript: { mono: 'JS', label: 'JavaScript', color: '#F7DF1E', ink: '#1D2329' },
+  timm: { mono: 'ti', label: 'timm', color: '#5B6BA5' },
+  laspy: { mono: 'LP', label: 'laspy', color: '#2F6F4F' },
+  rasterio: { mono: 'Rs', label: 'rasterio', color: '#3C7A9E' },
+  pyproj: { mono: 'Pj', label: 'pyproj', color: '#4B6584' },
+  Shapely: { mono: 'Sh', label: 'Shapely', color: '#6B4E9B' },
+  SciPy: { mono: 'Sp', label: 'SciPy', color: '#0054A6' },
 };
 
 export const iconSlugs = [...new Set(Object.values(toolMeta).map((m) => m.slug).filter(Boolean))];
