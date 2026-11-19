@@ -40,72 +40,52 @@ export const projects = [
         ],
       },
     },
-    // Written like a short article: headline, byline, plain paragraphs, figures set between them.
-    article: {
-      headline: 'What if the power company could spot the problem before the lights went out?',
-      dek: 'An 18-hour hackathon project about Hurricane Beryl, a drone in a box, and teaching a computer to inspect power lines.',
-      readTime: '4 min read',
-      sections: [
-        {
-          paras: [
-            'In July 2024, Hurricane Beryl left about 2.1 million Houston electric customers without power. A lot of them waited days.',
-            'Afterward, the state’s review of the storm pointed at something frustrating: many of the problems were things a person could have seen coming. Trees growing too close to the wires. Hardware that had worn out. But the usual ways of checking, like satellite photos, aerial laser scans and customer outage calls, can be months apart. So problems often get found after the power is already out.',
-          ],
-        },
-        {
-          heading: 'The idea',
-          paras: [
-            'At the UH Code Coogs Hackathon, my team had about 18 hours to try something different: a small drone that lives in a box right next to the power line. On a schedule, the roof opens, the drone flies along the wires, films them, and comes home.',
-            'Software then watches the footage and flags anything that looks wrong, like a worn part or a branch creeping toward a wire. A person looks at every flag before anyone acts on it. TALON is meant to help inspectors, not replace them.',
-          ],
-          figure: { type: 'video' },
-        },
-        {
-          heading: 'Teaching a computer to inspect',
-          paras: [
-            'This was my part. I built the AI that looks at a photo of a power line and picks out what’s on it. It can find 17 kinds of hardware, from insulators to the little spirals that keep wires from swinging, and it can outline cables, towers, trees and floodwater.',
-            'For one kind of fault, a rusting part on an insulator, it caught about 9 out of 10 bad ones in testing and raised no false alarms on the 31 healthy ones we checked. It’s picky on purpose. It only calls something faulty if it has to see the problem in 3 of 5 video frames, and for every part it can’t judge reliably, it says “needs a human look” instead of guessing.',
-          ],
-          figure: { type: 'image', src: 'talon/detector.webp', alt: 'The AI drawing a box around a spiral damper on a power line, with a label saying damage is not assessed', caption: 'Real output from the AI on a test photo. The blue box means “found it, but a person should judge the condition.”' },
-        },
-        {
-          heading: 'Seeing the whole grid',
-          paras: [
-            'My teammates built a 3D version of Houston’s power grid from public laser-scan data. You can fly down to a real stretch of line, see which trees touch the wires, replay Beryl’s winds, and watch where floodwater spreads.',
-            'It also ranks fixes by how much risk each one removes per dollar, and lets a person accept or reject every finding. The dollar figures there are placeholders for the demo, not real utility numbers.',
-          ],
-          figure: {
-            type: 'images',
-            items: [
-              { src: 'talon/vegetation.webp', alt: 'The 3D twin showing tree canopy touching a power line', caption: 'Trees that touch a wire' },
-              { src: 'talon/flood.webp', alt: 'The 3D twin showing floodwater spreading from a bayou', caption: 'Floodwater spreading from a bayou' },
-            ],
-          },
-        },
-        {
-          heading: 'How it all connects',
-          paras: [
-            'Here is the whole chain on one page, from the drone to the crew’s phone.',
-          ],
-          figure: { type: 'diagram' },
-        },
-        {
-          heading: 'What’s real, and what isn’t',
-          paras: [
-            'No drone has flown a mission yet. The dock is a design, and the radio link between its two small circuit boards has been tested on a desk. The AI has only been tested on public photo collections, many from other countries, not on Houston lines or our own footage.',
-            'It also can’t spot fallen trees, leaning poles or downed wires. We tried, and it wasn’t good enough to claim. And the demo’s costs and risk numbers are modelled, not utility data.',
-            'We would rather say that plainly than oversell a prototype.',
-          ],
-        },
-        {
-          heading: 'Who built what',
-          paras: [
-            'I built and tested the AI models, turned each finding into a record a person can review, prototyped measuring tree-to-wire distance with laser-scan data, and made the launch film above.',
-            'Wali Lambert built the dock’s radio link, the 3D twin and the crew phone app. Sakina Saifuddin and Aayan Khan built the website and documentation.',
-          ],
-        },
+    // Short, plain copy in the old workbook format: headline, case and solution panels, three cards, a few tabs.
+    headline: 'Spotting power-line trouble before the lights go out',
+    story: {
+      case: {
+        headline: 'Hurricane Beryl left about 2.1 million Houston customers without power.',
+        points: [
+          'Many waited days.',
+          'Utilities check lines with satellite photos, laser scans and outage calls, which can be months apart.',
+          'So problems often get found after the power is already out.',
+        ],
+        note: 'Our goal at an 18-hour hackathon: find them sooner, with a person making every call.',
+      },
+      solution: {
+        headline: 'A drone in a box by the line, AI that watches the footage, and a human who decides.',
+        points: [
+          'The drone flies the route and films the wires.',
+          'The AI flags worn hardware and trees growing too close.',
+          'A person reviews every flag before anyone acts.',
+        ],
+      },
+      built: [
+        { title: 'The AI', who: 'What I built', body: 'Spots 17 kinds of line hardware, flags one kind of rust fault, and outlines trees, cables and floodwater.' },
+        { title: 'The 3D grid and crew app', who: 'Built by teammates', body: 'A 3D Houston grid to see trees touching wires, replay Beryl’s winds and watch floods spread, plus a demo phone app for repair tickets.' },
+        { title: 'The dock and drone', who: 'Built by teammates', body: 'A dock design with a radio link tested on a desk. No drone has flown a mission yet.' },
       ],
     },
+    decisions: [
+      {
+        title: 'Say “needs a human look” instead of guessing',
+        why: 'The AI only labels a fault when it has proven accurate on that part. For everything else it hands the call to a person.',
+      },
+      {
+        title: 'Make the AI see it in 3 of 5 frames',
+        why: 'One blurry frame can fool it, so a problem only counts when it shows up again and again.',
+      },
+      {
+        title: 'Mark what is simulated',
+        why: 'The costs and risk numbers in the demo are placeholders, and the film and the screens say so.',
+      },
+    ],
+    gallery: [
+      { src: 'talon/detector.webp', label: 'The AI at work', note: 'A box around a wire spiral. Blue means “found it, a person should judge it.”' },
+      { src: 'talon/vegetation.webp', label: 'Trees touching a wire', note: 'In the 3D grid, with a review decision for each' },
+      { src: 'talon/flood.webp', label: 'Floodwater spreading', note: 'Water rising from a mapped bayou' },
+      { src: 'talon/risk.webp', label: 'Which fix first', note: 'Ranked by risk removed per dollar (demo numbers)' },
+    ],
     title: 'Project TALON: Power-Line Inspection',
     shortTitle: 'Project TALON',
     date: 'Nov 2026',
@@ -139,27 +119,33 @@ export const projects = [
     },
     metrics: [
       { display: '2.1M', label: 'Houston customers without power after Hurricane Beryl' },
-      { value: 0.68, decimals: 2, label: 'part detector mAP50-95 on a locked test set' },
-      { value: 0.91, decimals: 2, label: 'recall on the one fault type that passes the gate' },
-      { display: '~31 FPS', label: 'end to end on 1080p video' },
+      { display: '9 in 10', label: 'rusted parts caught in testing, with no false alarms on 31 healthy ones' },
+      { display: '17', label: 'kinds of power-line hardware the AI can find' },
+      { display: '31 / sec', label: 'video frames processed, fast enough for live footage' },
     ],
     caseStudy: {
       problem:
-        'On July 8, 2024, Hurricane Beryl left about 2.1 million Houston electric customers without power. The grid is checked with satellite images, LiDAR and outage reports, so hazards are often found after the outage.',
+        'Hurricane Beryl left about 2.1 million Houston electric customers without power. Utilities check lines with satellite photos, laser scans and outage calls, so problems are often found after the outage.',
       approach:
-        'A drone would live in a dock beside the line, fly the route and hand its video to a server. A quality gate, a YOLO part detector, a gated fault classifier and U-Net masks analyze the video, and a fault is flagged only after it appears in 3 of 5 frames. Findings become hazard records that a person reviews, and reviewed findings can become ticket drafts. A teammate-built 3D twin models risk and a demo crew app shares its tickets. TALON is decision support, not a safety certification.',
+        'A drone in a dock beside the line would fly the route and send its video to a server. The AI looks for line hardware, rust and trees too close to the wires. A person reviews every flag, and approved ones become repair tickets in a demo phone app.',
       results:
-        'Part detector (17 classes): mAP50-95 0.682 and mAP50 0.856 on the InsPLAD test set. A larger model reached 0.704. Fault flag for the polymer insulator upper shackle: recall 0.91 on 33 defect crops, with 0 false alarms in 31 normal crops. Cable and tower masks: mIoU 0.811. Vegetation masks: IoU 0.840. Flood masks: mIoU 0.718. About 31 FPS end to end on 1080p video.',
+        'The AI scored 0.68 out of 1 at finding 17 kinds of hardware. It caught about 9 in 10 rusted parts, with no false alarms on 31 healthy ones. It runs at 31 frames a second, fast enough for live video. All of this was tested on public photos, not on footage from our own drone.',
       improvements:
-        'No drone has flown, and no model was tested on our own footage or Houston corridors. Only one fault type passes the accuracy gate. Fallen trees, leaning poles and downed lines are not detected. The LiDAR clearance uses a modelled wire and is not validated, and the twin’s costs and risk values are modelled. Next is real corridor footage and a full dock-to-landing flight.',
-      techStack: {
-        'Vision and ML': ['Python, PyTorch, Ultralytics YOLO (17-class part detector), timm (MobileNetV3 fault classifier), OpenCV, NumPy, SciPy', 'U-Net segmentation with a ResNet34 encoder, written in PyTorch', 'Trained on InsPLAD, TTPLA, PD-Defect, VEPL and FloodNet'],
-        'Geospatial and records': ['USGS 3DEP LiDAR, NAIP imagery, OpenStreetMap, FEMA flood zones, LANDFIRE fuel models, Open-Meteo weather', 'laspy, rasterio, pyproj and Shapely for the LiDAR and map data', 'falcon package: hazard events as JSONL, CSV and GeoJSON, plus ticket drafts'],
-        Servers: ['Operator server and ticket server on the Python standard library (http.server, hashlib, hmac), with token auth', 'Resumable uploads checked with SHA-256, append-only ticket history'],
-        'Twin and phone app (teammates)': ['three.js r160 digital twin in plain JavaScript modules, tested with the Node test runner', 'Expo 58, React Native 0.88, React 19 and TypeScript phone app'],
-        'Hardware (teammates)': ['ESP32 boards with the Arduino framework and PlatformIO, ESP32Servo, ESP-NOW radio, C++17 logic tests', 'Dock CAD generated by Python scripts'],
-        'Tooling and launch film': ['uv, ruff, mypy, pytest, GitHub Actions lint CI, MkDocs Material, Claude Code', 'Remotion, three.js, Playwright, ElevenLabs and ffmpeg for the launch film'],
-      },
+        'No drone has flown a mission yet. The AI has only been tested on public photos, not Houston lines. It can’t spot fallen trees, leaning poles or downed wires, and the demo’s costs are modelled. Next is flying real lines and testing on that footage.',
+      lessons: [
+        {
+          title: 'Say what isn’t done',
+          body: 'No drone flight, no Houston footage. We put that on the page instead of hiding it.',
+        },
+        {
+          title: 'Some things didn’t work',
+          body: 'We tried to spot fallen trees, leaning poles and downed wires. It wasn’t good enough to claim, so the product doesn’t.',
+        },
+        {
+          title: 'A person stays in charge',
+          body: 'Every flag gets a human decision. The tool helps inspectors, it doesn’t replace them.',
+        },
+      ],
     },
   },
 

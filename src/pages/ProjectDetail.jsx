@@ -78,7 +78,7 @@ const ProjectDetail = () => {
         { id: 'how', label: 'How it works (technical)' },
         project.decisions && { id: 'decisions', label: 'Key decisions' },
         caseStudy.lessons && { id: 'learned', label: `What ${project.team ? 'we' : 'I'} learned` },
-        { id: 'stack', label: 'Tech stack' },
+        caseStudy.techStack && { id: 'stack', label: 'Tech stack' },
       ].filter(Boolean)
     : [];
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
@@ -100,106 +100,6 @@ const ProjectDetail = () => {
   ].filter(Boolean);
   let n = 4;
 
-  // Article layout: a headline, a byline and plain paragraphs, with the video, screenshots and diagram set between them.
-  if (project.article) {
-    const art = project.article;
-    const figureFor = (fig) => {
-      if (fig.type === 'video') {
-        return (
-          <figure className="mx-auto my-10 max-w-[56rem]">
-            <div className="media-frame aspect-video">
-              <video src={`${baseUrl}${project.video}`} poster={`${baseUrl}${project.videoPoster}`} controls playsInline preload="metadata" className="h-full w-full object-contain">
-                Your browser can’t play this video.
-              </video>
-            </div>
-            <figcaption className="mt-3 text-center text-[14px] text-muted">{project.videoCaption}</figcaption>
-          </figure>
-        );
-      }
-      if (fig.type === 'image') {
-        return (
-          <figure className="mx-auto my-10 max-w-[56rem]">
-            <img src={`${baseUrl}${fig.src}`} alt={fig.alt} width="1000" height="563" loading="lazy" className="aspect-video w-full rounded-sm border border-grid object-cover" />
-            <figcaption className="mt-3 text-center text-[14px] text-muted">{fig.caption}</figcaption>
-          </figure>
-        );
-      }
-      if (fig.type === 'images') {
-        return (
-          <div className="mx-auto my-10 grid max-w-[56rem] gap-6 sm:grid-cols-2">
-            {fig.items.map((item) => (
-              <figure key={item.src}>
-                <img src={`${baseUrl}${item.src}`} alt={item.alt} width="1000" height="563" loading="lazy" className="aspect-video w-full rounded-sm border border-grid object-cover" />
-                <figcaption className="mt-2.5 text-center text-[14px] text-muted">{item.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        );
-      }
-      return (
-        <div className="mx-auto my-10 max-w-[62rem]">
-          <Architecture spec={project.architecture.spec} caption={project.architecture.caption} label={project.architecture.label} />
-        </div>
-      );
-    };
-
-    return (
-      <Sheet>
-        <Row>
-          <Cell id="A1" formula={`=PROJECT("${project.shortTitle}")`} className="lg:!p-10">
-            <article>
-              <div className="mx-auto max-w-[44rem]">
-                <Link to="/projects" className="inline-flex min-h-11 md:min-h-0 items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink">
-                  <ChevronLeft />
-                  Projects
-                </Link>
-                <h1 className="mt-5 font-sans text-[2rem] font-bold leading-[1.12] tracking-tight text-ink sm:text-[2.9rem]">{art.headline}</h1>
-                <p className="mt-4 text-[1.3rem] leading-snug text-ink-soft">{art.dek}</p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-grid py-3 text-[14.5px] text-muted">
-                  <span className="font-semibold text-ink">Austin Nguyen</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{project.date}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{art.readTime}</span>
-                  {project.links.devpost && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <a href={project.links.devpost} target="_blank" rel="noopener noreferrer" className="link font-medium">Devpost</a>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {art.sections.map((section, i) => (
-                <section key={section.heading ?? 'lead'}>
-                  <div className="mx-auto max-w-[44rem]">
-                    {section.heading && <h2 className="mt-14 font-sans text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">{section.heading}</h2>}
-                    {section.paras.map((para, j) => (
-                      <p key={para} className={`mt-5 leading-[1.75] text-ink ${i === 0 && j === 0 ? 'text-[1.3rem] leading-[1.6]' : 'text-[1.1875rem]'}`}>
-                        {para}
-                      </p>
-                    ))}
-                  </div>
-                  {section.figure && figureFor(section.figure)}
-                </section>
-              ))}
-            </article>
-          </Cell>
-        </Row>
-
-        {moreProjects.length > 0 && (
-          <Row>
-            {moreProjects.map((p, i) => (
-              <Cell key={p.id} id={`${'AEI'[i]}2`} span="col-span-12 md:col-span-4" formula={`=PROJECT("${p.shortTitle}")`}>
-                <ProjectCard project={p} compact />
-              </Cell>
-            ))}
-          </Row>
-        )}
-      </Sheet>
-    );
-  }
-
   return (
     <Sheet>
       {/* Title and facts */}
@@ -213,7 +113,7 @@ const ProjectDetail = () => {
             <span className="text-sm font-semibold text-accent-ink">{project.category}</span>
             <StatusBadge status={project.status} />
           </div>
-          <h1 className="mt-2 font-sans text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-ink">{project.title}</h1>
+          <h1 className="mt-2 font-sans text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-ink">{project.headline ?? project.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft max-w-3xl">{project.description}</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             {project.links.github && (
@@ -346,6 +246,27 @@ const ProjectDetail = () => {
               <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{item.body}</p>
             </Cell>
           ))}
+        </Row>
+      )}
+
+      {/* A few real screens */}
+      {project.gallery && (
+        <Row>
+          <Cell id="A5" formula="=GALLERY()" pad={false}>
+            <div className="grid grid-cols-1 gap-px bg-grid sm:grid-cols-2">
+              {project.gallery.map((g) => (
+                <figure key={g.label} className="bg-paper">
+                  <a href={`${baseUrl}${g.src}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${g.label} full size`} className="block">
+                    <img src={`${baseUrl}${g.src}`} alt={`${g.label}: ${g.note}`} width="1600" height="900" loading="lazy" className="aspect-video w-full object-cover" />
+                  </a>
+                  <figcaption className="px-4 py-3 sm:px-5">
+                    <div className="text-[15.5px] font-semibold text-ink">{g.label}</div>
+                    <div className="text-[13.5px] leading-snug text-muted">{g.note}</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </Cell>
         </Row>
       )}
 
