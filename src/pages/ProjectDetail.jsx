@@ -89,7 +89,7 @@ const ProjectDetail = () => {
     ? project.videoCaption || project.title
     : project.pdf
       ? 'The project deck. Use the arrows to page through the slides.'
-      : project.title;
+      : project.imageCaption || project.title;
   const facts = [
     project.role && ['Role', project.role],
     project.event && ['Event', project.event],
@@ -120,7 +120,7 @@ const ProjectDetail = () => {
               <a href={project.links.github} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><GitHubIcon />View code</a>
             )}
             {project.links.demo && (
-              <a href={project.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Live demo</a>
+              <a href={project.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">{project.links.demoLabel ?? 'Live demo'}</a>
             )}
             {project.links.devpost && (
               <a href={project.links.devpost} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Devpost</a>
@@ -208,7 +208,7 @@ const ProjectDetail = () => {
                 <strong className="text-ink font-semibold">Figure 1.</strong> {figureCaption}
               </figcaption>
               {project.video ? (
-                <div className="media-frame aspect-video">
+                <div className={`media-frame ${project.videoPortrait ? 'mx-auto aspect-[9/16] w-full max-w-[400px]' : 'aspect-video'}`}>
                   <video
                     src={`${baseUrl}${project.video}`}
                     poster={`${baseUrl}${project.videoPoster}`}
@@ -244,6 +244,27 @@ const ProjectDetail = () => {
               <div className="text-[12.5px] font-semibold text-accent-ink">{item.who}</div>
               <h3 className="mt-1 font-sans text-[17px] font-bold text-ink">{item.title}</h3>
               <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{item.body}</p>
+            </Cell>
+          ))}
+        </Row>
+      )}
+
+      {/* Other films for the same project */}
+      {project.moreVideos && (
+        <Row>
+          {project.moreVideos.map((v, i) => (
+            <Cell key={v.src} id={`${(project.moreVideos.length === 3 ? 'AEI' : 'AG')[i]}5`} span={project.moreVideos.length === 3 ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6'} formula={`=VIDEO("${v.src}")`}>
+              <figure>
+                <div className="media-frame aspect-video">
+                  <video src={`${baseUrl}${v.src}`} poster={`${baseUrl}${v.poster}`} aria-label={v.label} controls playsInline preload="none" className="w-full h-full object-contain">
+                    Your browser can’t play this video.
+                  </video>
+                </div>
+                <figcaption className="mt-3">
+                  <div className="text-[15.5px] font-semibold text-ink">{v.label}</div>
+                  <div className="text-[13.5px] leading-snug text-muted">{v.note}</div>
+                </figcaption>
+              </figure>
             </Cell>
           ))}
         </Row>
