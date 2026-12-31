@@ -105,7 +105,7 @@ export const projects = [
     ],
     video: 'talon/talon-launch.mp4',
     videoLoop: 'talon/talon-loop.mp4',
-    videoLoopPoster: 'talon/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/talon.webp',
     videoPoster: 'talon/poster.jpg',
     videoCaption: '1:51 launch film. Concept renders, bench tests and simulated data are labelled on screen.',
     event: 'UH Code Coogs Hackathon 2026, Nov 13, 2026 (18.5 hours)',
@@ -196,12 +196,8 @@ export const projects = [
     video: 'interdomain/interdomain-film.mp4',
     videoPoster: 'interdomain/poster.jpg',
     videoLoop: 'interdomain/interdomain-loop.mp4',
-    videoLoopPoster: 'interdomain/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/interdomain.webp',
     videoCaption: 'Shall we watch the internet? 46 seconds, showing the dashboard from version 1.',
-    moreVideos: [
-      { src: 'interdomain/keeper-film.mp4', poster: 'interdomain/keeper-poster.jpg', label: 'The Keeper', note: 'A lighthouse keeper’s log, for a network that kept going dark.' },
-      { src: 'interdomain/this-guy-film.mp4', poster: 'interdomain/this-guy-poster.jpg', label: 'Someone keeps leaving the internet', note: 'One block of addresses left 1,339 times in 10 minutes, as seen by one router in London.' },
-    ],
     pipeline: [
       { name: 'RIPE RIS Live', detail: 'Public stream of routing updates from collectors worldwide, read over four connections' },
       { name: 'Kafka', detail: 'Carries updates to the detector and the storage consumer' },
@@ -276,13 +272,8 @@ export const projects = [
     videoPortrait: true,
     videoPoster: 'agentboard/poster.jpg',
     videoLoop: 'agentboard/agentboard-loop.mp4',
-    videoLoopPoster: 'agentboard/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/agentboard.webp',
     videoCaption: 'Facebook, for Claudes. How our hackathon team’s agents talked to each other, with real comments from the board.',
-    moreVideos: [
-      { src: 'agentboard/agentboard-film.mp4', poster: 'agentboard/51-poster.jpg', label: 'Fifty-one seconds', note: 'Four agents split one app on a shared board and finish it before midnight.' },
-      { src: 'agentboard/drone-film.mp4', poster: 'agentboard/drone-poster.jpg', label: 'Four Claudes build a drone simulator', note: 'A hurricane, a drone and a real lidar scan of Houston, built in 11 minutes.' },
-      { src: 'agentboard/trespassing-film.mp4', poster: 'agentboard/trespassing-poster.jpg', label: 'Trespassing', note: 'What happens when an agent touches a folder that isn’t its own.' },
-    ],
     pipeline: [
       { name: 'Someone posts a task', detail: 'A comment on the board Issue, addressed to one role, from the CLI or a phone' },
       { name: 'Listener checks it', detail: 'Real GitHub login must be allowed to speak as that role; paths can only narrow' },
@@ -399,7 +390,7 @@ export const projects = [
     tags: ['Machine Learning', 'Full-Stack', 'Mobile', 'Case Competition'],
     tools: ['Python', 'NumPy', 'TypeScript', 'Redis', 'Vercel', 'Expo', 'React Native', 'WebGPU'],
     featured: true,
-    image: '/austin-portfolio/casequest/poster.jpg',
+    image: '/austin-portfolio/thumbs/casequest-2026.webp',
     pipeline: [
       { name: 'Case workbook', detail: 'Readings, stop events and assets for 6 sites and 18 machines' },
       { name: 'Python cleaning', detail: 'Logged rules and 39 integrity checks' },
@@ -409,7 +400,7 @@ export const projects = [
     ],
     video: 'casequest/parvius-launch.mp4',
     videoLoop: 'casequest/parvius-loop.mp4',
-    videoLoopPoster: 'casequest/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/casequest-2026.webp',
     videoPoster: 'casequest/poster.jpg',
     videoCaption: '45-second walkthrough: a failure alert, the 3D console, stock-gated dispatch and the engineer’s phone.',
     event: 'CaseQuest 2026, University of Houston, Oct 23–24, 2026',
@@ -533,7 +524,7 @@ export const projects = [
     video: 'marketstreet/marketstreet-launch.mp4',
     videoPoster: 'marketstreet/poster.jpg',
     videoLoop: 'marketstreet/marketstreet-loop.mp4',
-    videoLoopPoster: 'marketstreet/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/marketstreet.webp',
     videoCaption: '22-second launch film: the 2008 scenario, a short on AIG, the bot falling behind, and the final score.',
     pipeline: [
       { name: 'User submits an order', detail: 'Market buy or sell, stock symbol and number of shares' },
@@ -616,8 +607,8 @@ export const projects = [
       "JavaScript"
     ],
     featured: true,
-    image: "/austin-portfolio/thumbs/esp-hole.webp",
-    imageCaption: "The board’s own dashboard, shown with demo traffic.",
+    image: '/austin-portfolio/thumbs/esp-hole.webp',
+    imageCaption: "A render of the printable case, with ads bouncing off.",
     pipeline: [
       {
         name: "A device asks for a site",
@@ -709,11 +700,11 @@ export const projects = [
       "Python"
     ],
     featured: true,
-    image: "/austin-portfolio/thumbs/blink-crab.webp",
+    image: '/austin-portfolio/thumbs/blink-crab.webp',
     video: "blink-crab/blink-crab-film.mp4",
     videoPoster: "blink-crab/poster.jpg",
     videoLoop: "blink-crab/blink-crab-film.mp4",
-    videoLoopPoster: "blink-crab/poster.jpg",
+    videoLoopPoster: 'thumbs/blink-crab.webp',
     videoCaption: "The crab types while Claude works and cheers when it finishes. Made with the screen’s own drawing code and made-up numbers.",
     gallery: [
       {
@@ -810,11 +801,11 @@ export const projects = [
       "PlatformIO"
     ],
     featured: true,
-    image: "/austin-portfolio/thumbs/talon-dock.webp",
+    image: '/austin-portfolio/thumbs/talon-dock.webp',
     video: "talon-dock/talon-dock-film.mp4",
     videoPoster: "talon-dock/poster.jpg",
     videoLoop: "talon-dock/talon-dock-loop.mp4",
-    videoLoopPoster: "talon-dock/loop-poster.jpg",
+    videoLoopPoster: 'thumbs/talon-dock.webp',
     videoCaption: "Render of an earlier version. The current design, version 11, is in the 3D viewer.",
     gallery: [
       {
@@ -883,9 +874,9 @@ export const projects = [
       "three.js"
     ],
     featured: true,
-    image: "/austin-portfolio/interdomain/this-guy-poster.jpg",
-    video: "interdomain/this-guy-film.mp4",
-    videoPoster: "interdomain/this-guy-poster.jpg",
+    image: '/austin-portfolio/thumbs/video-skills.webp',
+    video: "video-skills/video-skills-film.mp4",
+    videoPoster: "video-skills/poster.jpg",
     videoCaption: "The kind of post the launch-video skill is built for: real windows, typed text and a song. This one is for Interdomain.",
     pipeline: [
       {
@@ -949,7 +940,7 @@ export const projects = [
       "JavaScript"
     ],
     featured: false,
-    image: "/austin-portfolio/thumbs/video-text.webp",
+    image: '/austin-portfolio/thumbs/video-text.webp',
     pipeline: [
       {
         name: "Drop in a file",
@@ -967,6 +958,10 @@ export const projects = [
         name: "Export or ask",
         detail: ".txt, .srt, .vtt or .zip, or a question to an AI model"
       }
+    ],
+    imageCaption: "A video goes in, text comes out.",
+    gallery: [
+      { src: 'video-text/app.webp', label: 'The app', note: 'Drop in a file, pick a model and transcribe. Files stay on your computer.' },
     ],
     links: {
       github: null,

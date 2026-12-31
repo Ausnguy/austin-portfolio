@@ -249,27 +249,6 @@ const ProjectDetail = () => {
         </Row>
       )}
 
-      {/* Other films for the same project */}
-      {project.moreVideos && (
-        <Row>
-          {project.moreVideos.map((v, i) => (
-            <Cell key={v.src} id={`${(project.moreVideos.length === 3 ? 'AEI' : 'AG')[i]}5`} span={project.moreVideos.length === 3 ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6'} formula={`=VIDEO("${v.src}")`}>
-              <figure>
-                <div className="media-frame aspect-video">
-                  <video src={`${baseUrl}${v.src}`} poster={`${baseUrl}${v.poster}`} aria-label={v.label} controls playsInline preload="none" className="w-full h-full object-contain">
-                    Your browser can’t play this video.
-                  </video>
-                </div>
-                <figcaption className="mt-3">
-                  <div className="text-[15.5px] font-semibold text-ink">{v.label}</div>
-                  <div className="text-[13.5px] leading-snug text-muted">{v.note}</div>
-                </figcaption>
-              </figure>
-            </Cell>
-          ))}
-        </Row>
-      )}
-
       {/* A few real screens */}
       {project.gallery && (
         <Row>
