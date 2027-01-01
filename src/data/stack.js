@@ -9,11 +9,11 @@ export const stack = [
     discipline: 'Data engineering',
     tools: [
       { name: 'Kafka', uses: [{ where: 'interdomain', did: 'Event bus for live route updates, keyed by peer ASN' }] },
-      { name: 'Spark Structured Streaming', uses: [{ where: 'interdomain', did: '5-minute sliding windows with a 2-minute watermark to flag route instability' }] },
-      { name: 'PostgreSQL', uses: [{ where: 'interdomain', did: 'Stores route events with CIDR/INET types, indexes and time-partitioned tables' }] },
+      { name: 'Spark Structured Streaming', uses: [{ where: 'interdomain', did: 'Sliding windows that flagged route instability in the first version' }] },
+      { name: 'PostgreSQL', uses: [{ where: 'interdomain', did: 'Stores events and time-partitioned route data, and pushes new events to the API' }] },
       { name: 'Batch ingestion & pre-aggregation', uses: [{ where: 'interdomain', did: 'Cleared a 19.6M-message backlog; dashboard queries went from 13–27 s to 44–62 ms' }] },
       { name: 'SQL', uses: [{ where: 'interdomain', did: 'Analytics queries for active ASNs, update volume and withdrawals' }] },
-      { name: 'Docker Compose', uses: [{ where: 'interdomain', did: 'Runs Postgres, Kafka and Spark together locally' }] },
+      { name: 'Docker Compose', uses: [{ where: 'interdomain', did: 'Runs the whole system with one command' }] },
       { name: 'Power Query + SharePoint', uses: [{ where: 'exp:HPE', did: 'Automated pipeline that consolidates Workday exports for reporting' }] },
       {
         name: 'pandas',
@@ -27,7 +27,16 @@ export const stack = [
   {
     discipline: 'Machine learning',
     tools: [
-      { name: 'PyTorch', uses: [{ where: 'mnist-digit-recognition', did: 'Neural network digit classifier, ~96–98% test accuracy' }] },
+      {
+        name: 'PyTorch',
+        uses: [
+          { where: 'mnist-digit-recognition', did: 'Neural network digit classifier, ~96–98% test accuracy' },
+          { where: 'project-talon', did: 'Part detector (mAP50-95 0.68), fault classifier and U-Net segmentation masks for power-line footage', team: true },
+        ],
+      },
+      { name: 'YOLO', uses: [{ where: 'project-talon', did: '17-class power-line hardware detector, mAP50-95 0.68 on the InsPLAD test set', team: true }] },
+      { name: 'U-Net', uses: [{ where: 'project-talon', did: 'Segmentation masks for cable, tower, vegetation and flood (mIoU 0.72 to 0.81)', team: true }] },
+      { name: 'OpenCV', uses: [{ where: 'project-talon', did: 'Video decoding, frame-quality gate and detection overlays', team: true }] },
       { name: 'NumPy', uses: [{ where: 'casequest-2026', did: 'Logistic regression written from scratch (Newton’s method, ridge)', team: true }] },
       { name: 'Decision trees & random forests', uses: [{ where: 'exp:CMU Tepper Summit', did: 'Customer churn prediction models in Python' }] },
       { name: 'scikit-learn + XGBoost', uses: [{ where: 'exp:HPE', did: 'Forecasting pipeline that backtests 8 statistical and ML models across 14 fiscal quarters' }] },
@@ -37,10 +46,24 @@ export const stack = [
   {
     discipline: 'Backend & APIs',
     tools: [
-      { name: 'FastAPI', uses: [{ where: 'interdomain', did: 'Ingestion health, metrics, recent routes and active-ASN endpoints' }] },
+      { name: 'FastAPI', uses: [{ where: 'interdomain', did: 'Public event feed over REST, WebSocket and SSE' }] },
       { name: 'Python WebSockets', uses: [{ where: 'interdomain', did: 'Live client for the RIPE RIS feed' }] },
       { name: 'Cloudflare Workers AI', uses: [{ where: 'site', did: 'Hosts Ask Austin’s model behind a fact-checked endpoint' }] },
       { name: 'TypeScript + Redis', uses: [{ where: 'casequest-2026', did: 'Dispatch API on Vercel with compare-and-swap state', team: true }] },
+    ],
+  },
+  {
+    discipline: 'Cloud',
+    tools: [
+      { name: 'AWS Lambda + DynamoDB', uses: [{ where: 'marketstreet', did: 'Checks every order against nine business rules and saves it in one transaction', team: true }] },
+      { name: 'API Gateway + Cognito', uses: [{ where: 'marketstreet', did: 'Sign-in checks in front of the trading backend', team: true }] },
+    ],
+  },
+  {
+    discipline: 'Hardware & firmware',
+    tools: [
+      { name: 'C++ on ESP32', uses: [{ where: 'esp-hole', did: 'DNS server, blocklist filter and dashboard API on one chip' }, { where: 'talon-dock', did: 'Roof servo control that remembers its position' }] },
+      { name: 'CAD in Python', uses: [{ where: 'talon-dock', did: 'Printable drone dock generated from one script' }, { where: 'esp-hole', did: 'Snap-fit case' }] },
     ],
   },
   {
@@ -53,8 +76,14 @@ export const stack = [
           { where: 'interdomain', did: 'Live routing dashboard' },
         ],
       },
-      { name: 'Three.js / React Three Fiber', uses: [{ where: 'site', did: '3D experience chart, company models and project thumbnails' }] },
-      { name: 'Recharts', uses: [{ where: 'interdomain', did: 'Updates-per-minute and top-ASN charts' }] },
+      {
+        name: 'Three.js / React Three Fiber',
+        uses: [
+          { where: 'site', did: '3D experience chart, company models and project thumbnails' },
+          { where: 'project-talon', did: '3D drone, street and scan shots in the launch film (the TALON Twin itself was a teammate’s)', team: true },
+        ],
+      },
+      { name: 'Recharts', uses: [{ where: 'interdomain', did: 'Route activity charts' }] },
       { name: 'React Native / Expo', uses: [{ where: 'casequest-2026', did: 'Field engineer phone app', team: true }] },
       { name: 'HTML Canvas', uses: [{ where: 'casequest-2026', did: 'Hand-built 3D site map and charts, no 3D library', team: true }] },
       { name: 'Vite + Tailwind CSS', uses: [{ where: 'site', did: 'Build and styling for this portfolio' }] },
@@ -91,14 +120,14 @@ export const stack = [
           { where: 'site', did: 'Every change deployed by GitHub Actions' },
         ],
       },
-      { name: 'pytest', uses: [{ where: 'interdomain', did: 'Tests for event normalization and anomaly rules' }] },
+      { name: 'pytest', uses: [{ where: 'interdomain', did: 'Tests that build fake outages and check what the detector reports' }] },
       { name: 'Vitest', uses: [{ where: 'casequest-2026', did: 'Tests for the dispatch API', team: true }] },
     ],
   },
 ];
 
 // On the resume but not shown in a project on this site yet.
-export const resumeOnly = ['Java', 'R', 'JavaScript', 'AWS', 'DynamoDB', 'Linux', 'Agile', 'SLURM/HPC'];
+export const resumeOnly = ['Java', 'R', 'Linux', 'Agile', 'SLURM/HPC'];
 
 // Turns a `where` key into a label and a link for the page.
 export const resolveWhere = (where) => {

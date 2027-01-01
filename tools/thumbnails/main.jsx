@@ -17,6 +17,11 @@ import {
   useTexture,
 } from '@react-three/drei';
 import * as THREE from 'three';
+import { useLoader } from '@react-three/fiber';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import baseStl from './models/esphole_base.stl?url';
+import lidStl from './models/esphole_lid.stl?url';
+import blinkScreen from './models/blink-screen.png';
 
 const GREEN = '#107C41';
 const GREEN_LIGHT = '#5FB784';
@@ -315,7 +320,7 @@ const MarketStreet = () => {
         );
       })}
       <Line points={trend} color={GREEN} lineWidth={3} />
-      <group position={[-2.5, 3.5, 0.6]} rotation={[0, 0.18, 0]}>
+      <group position={[-2.3, 2.75, 0.6]} rotation={[0, 0.18, 0]}>
         <RoundedBox args={[1.9, 1.15, 0.07]} radius={0.07} smoothness={4}>
           <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.35} roughness={0.45} />
         </RoundedBox>
@@ -328,7 +333,223 @@ const MarketStreet = () => {
   );
 };
 
+// A card whose front is drawn on a canvas, so it can carry real text.
+const Panel = ({ w, h, draw, position, rotation, depth = 0.1, edge = '#ffffff' }) => {
+  const texture = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = Math.round((1600 * h) / w);
+    draw(c.getContext('2d'), c.width, c.height);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 16;
+    return t;
+  }, [w, h, draw]);
+  return (
+    <group position={position} rotation={rotation}>
+      <RoundedBox args={[w + 0.12, h + 0.12, depth]} radius={0.05} smoothness={4}>
+        <meshStandardMaterial color={edge} roughness={0.45} />
+      </RoundedBox>
+      <mesh position={[0, 0, depth / 2 + 0.006]}>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
+const text = (g, str, x, y, size, color, weight = 700) => {
+  g.fillStyle = color;
+  g.font = `${weight} ${size}px "Segoe UI", Arial, sans-serif`;
+  g.fillText(str, x, y);
+};
+const box = (g, x, y, w, h, color, r = 0) => {
+  g.fillStyle = color;
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+  g.fill();
+};
+
+// AgentBoard: Facebook, for Claudes.
+const drawWall = (g, W, H) => {
+  box(g, 0, 0, W, H, '#ffffff');
+  box(g, 0, 0, W, 190, '#3b5998');
+  text(g, 'agentboard', 60, 130, 104, '#ffffff');
+  const post = (y, letter, color, name, line, chip, chipColor) => {
+    box(g, 60, y, 170, 170, color, 12);
+    text(g, letter, 108, y + 122, 110, '#ffffff');
+    text(g, name, 275, y + 62, 68, '#3b5998');
+    text(g, line, 275, y + 142, 62, '#1d2129', 400);
+    box(g, 275, y + 172, 270, 78, chipColor, 8);
+    text(g, chip, 300, y + 229, 52, '#ffffff');
+  };
+  post(250, 'A', '#6d84b4', 'austin', 'who broke the build', 'task', '#6d84b4');
+  post(545, 'C', '#d97757', 'fraud claude', 'not my folder', 'blocked', '#c62828');
+};
+const AgentBoard = () => (
+  <group position={[-0.75, 0.15, 0]} rotation={[0, -0.22, 0]}>
+    <Panel w={5.7} h={3.1} draw={drawWall} position={[-0.35, 0.05, 0]} edge="#dfe3ee" />
+    {[['#d97757', 1.35], ['#5FB784', 0.1], ['#E8A33D', -1.15]].map(([color, y], i) => (
+      <group key={color} position={[3.75, y - 0.05, 0.5 + i * 0.12]} rotation={[0, 0.12, 0]}>
+        <RoundedBox args={[1, 0.95, 0.75]} radius={0.12} smoothness={4}>
+          <meshStandardMaterial color={color} roughness={0.45} />
+        </RoundedBox>
+        {[-0.2, 0.2].map((x) => (
+          <mesh key={x} position={[x, 0.08, 0.38]}>
+            <boxGeometry args={[0.11, 0.24, 0.03]} />
+            <meshStandardMaterial color={INK} />
+          </mesh>
+        ))}
+        <QuadraticBezierLine start={[-0.52, 0, 0]} end={[-1.15, 0, -0.4]} mid={[-0.85, 0.2, -0.1]} color={color} lineWidth={4} />
+      </group>
+    ))}
+  </group>
+);
+
+// ESP-Hole: the real printed case, with ads bouncing off it.
+const adCard = (label) => (g, W, H) => {
+  box(g, 0, 0, W, H, '#ffffff');
+  box(g, 60, 60, 300, H - 120, '#c62828', 30);
+  text(g, 'AD', 92, H / 2 + 70, 190, '#ffffff');
+  text(g, label, 420, H / 2 + 78, 250, INK);
+};
+const ADS = ['tracker', 'pop-up', 'banner'].map(adCard);
+const EspHole = () => {
+  const [base, lid] = useLoader(STLLoader, [baseStl, lidStl]);
+  const k = 0.074;
+  return (
+    <group position={[0, -1.65, 0]} rotation={[0, -0.55, 0]}>
+      <group rotation={[-Math.PI / 2, 0, 0]} scale={k} position={[0.2, 0.15, 0.1]}>
+        <mesh geometry={base}><meshStandardMaterial color={INK} roughness={0.5} /></mesh>
+        <mesh geometry={lid} rotation={[0, Math.PI, 0]} position={[0, 0, 18.7]}><meshStandardMaterial color="#e6eaee" roughness={0.5} /></mesh>
+      </group>
+      <Panel w={2.1} h={0.6} draw={ADS[0]} position={[-2.3, 2.75, 0.5]} rotation={[0, 0.5, 0.16]} />
+      <Panel w={2.1} h={0.6} draw={ADS[1]} position={[0.35, 3.25, -0.6]} rotation={[0, 0.5, -0.1]} />
+      <Panel w={2.1} h={0.6} draw={ADS[2]} position={[2.9, 2.7, -0.4]} rotation={[0, 0.5, 0.12]} />
+    </group>
+  );
+};
+
+// Blink Crab: the desk screen with its real picture.
+const BlinkCrab = () => {
+  const texture = useTexture(blinkScreen);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.NearestFilter;
+  return (
+    <group position={[0, -0.05, 0]} rotation={[0, -0.32, 0]}>
+      <group rotation={[-0.14, 0, 0]}>
+        <RoundedBox args={[4.75, 3.65, 0.6]} radius={0.22} smoothness={6}>
+          <meshStandardMaterial color="#d97757" roughness={0.55} />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.306]}>
+          <planeGeometry args={[4.2, 3.15]} />
+          <meshBasicMaterial map={texture} toneMapped={false} />
+        </mesh>
+      </group>
+      <RoundedBox args={[3.4, 0.22, 2]} radius={0.1} smoothness={4} position={[0, -1.6, -0.5]}>
+        <meshStandardMaterial color="#b85f43" roughness={0.6} />
+      </RoundedBox>
+    </group>
+  );
+};
+
+// Video skills: a clapperboard over an editing timeline.
+const drawSlate = (g, W, H) => {
+  box(g, 0, 0, W, H, INK);
+  text(g, 'TAKE', 90, 190, 110, '#8f9aa5');
+  text(g, '20', 90, 470, 290, '#ffffff');
+  g.fillStyle = '#5FB784';
+  g.beginPath(); g.moveTo(980, 170); g.lineTo(980, 610); g.lineTo(1370, 390); g.fill();
+  text(g, 'made with Claude Code', 90, 690, 92, '#d97757');
+};
+const Stripes = ({ rotation, position }) => (
+  <group position={position} rotation={rotation}>
+    <mesh position={[2, 0, 0]}><boxGeometry args={[4.1, 0.42, 0.2]} /><meshStandardMaterial color={INK} roughness={0.4} /></mesh>
+    {[0.35, 1.25, 2.15, 3.05].map((x) => (
+      <mesh key={x} position={[x + 0.2, 0, 0.012]} rotation={[0, 0, 0]}><boxGeometry args={[0.45, 0.42, 0.2]} /><meshStandardMaterial color="#ffffff" roughness={0.4} /></mesh>
+    ))}
+  </group>
+);
+const VideoSkills = () => {
+  const tracks = [[0, '#3b82c4', [[-3.6, 1.7], [-1.8, 1.1], [-0.6, 2.2], [1.7, 1.9]]], [0.62, '#5FB784', [[-3.6, 2.6], [-0.9, 1.5], [0.7, 2.9]]], [1.24, '#E8A33D', [[-3.6, 7.2]]]];
+  return (
+    <group position={[0, -1.68, 0]} rotation={[0, -0.35, 0]}>
+      <group position={[-2, 0.5, -0.9]}>
+        <Panel w={3.95} h={1.95} draw={drawSlate} position={[2, 0.95, 0]} edge={INK} depth={0.2} />
+        <Stripes position={[0, 2.2, 0]} rotation={[0, 0, 0]} />
+        <Stripes position={[0, 2.62, 0]} rotation={[0, 0, 0.3]} />
+      </group>
+      {tracks.map(([z, color, clips]) => clips.map(([x, w]) => (
+        <RoundedBox key={`${z}${x}`} args={[w - 0.1, 0.26, 0.5]} radius={0.07} smoothness={4} position={[x + w / 2, 0.14, 0.5 + z]}>
+          <meshStandardMaterial color={color} roughness={0.45} />
+        </RoundedBox>
+      )))}
+      <mesh position={[0.45, 0.4, 1.12]}><boxGeometry args={[0.05, 0.7, 2]} /><meshStandardMaterial color="#c62828" /></mesh>
+    </group>
+  );
+};
+
+// Video-Text: a clip goes in, words come out.
+const drawClip = (g, W, H) => {
+  box(g, 0, 0, W, H, INK);
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(W * 0.4, H * 0.26); g.lineTo(W * 0.4, H * 0.68); g.lineTo(W * 0.64, H * 0.47); g.fill();
+  box(g, 90, H - 120, W - 180, 26, '#3b4651', 13);
+  box(g, 90, H - 120, W * 0.42, 26, '#5FB784', 13);
+};
+const drawTranscript = (g, W, H) => {
+  box(g, 0, 0, W, H, '#ffffff');
+  [['0:01', 'so here is'], ['0:04', 'the whole'], ['0:07', 'video, as'], ['0:09', 'plain text.']].forEach(([t, line], i) => {
+    const y = 330 + i * 400;
+    text(g, t, 110, y, 130, GREEN);
+    text(g, line, 480, y, 200, INK, 600);
+  });
+};
+const VideoText = () => (
+  <group position={[0, 0.05, 0]}>
+    <Panel w={3.9} h={2.5} draw={drawClip} position={[-2.15, 0, 0]} rotation={[0, 0.35, 0]} edge={INK} depth={0.22} />
+    <Panel w={2.75} h={3.0} draw={drawTranscript} position={[2.35, 0.1, 0]} rotation={[0, -0.35, 0]} />
+    {[-0.55, 0, 0.55].map((y) => (
+      <QuadraticBezierLine key={y} start={[-0.2, y, 0.7]} end={[0.95, y, 0.6]} mid={[0.4, y + 0.3, 0.9]} color={GREEN} lineWidth={5} />
+    ))}
+  </group>
+);
+
+// Parvius: a pumpjack that is about to fail, and the warning that beat it.
+const drawAlert = (g, W, H) => {
+  box(g, 0, 0, W, H, '#ffffff');
+  box(g, 0, 0, 40, H, '#c62828');
+  text(g, 'Likely to fail', 110, 230, 180, INK);
+  text(g, 'within 3 days', 110, 450, 180, '#c62828');
+};
+const Beam = ({ from, to, r = 0.09, color = INK }) => {
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  return <mesh position={a.clone().add(b).multiplyScalar(0.5)} quaternion={q}><cylinderGeometry args={[r, r, a.distanceTo(b), 20]} /><meshStandardMaterial color={color} roughness={0.4} metalness={0.2} /></mesh>;
+};
+const Parvius = () => (
+  <group position={[-0.3, -1.7, 0]} rotation={[0, -0.35, 0]}>
+    <RoundedBox args={[6, 0.25, 1.9]} radius={0.06} position={[0, 0.12, 0]}><meshStandardMaterial color="#aab4bf" roughness={0.8} /></RoundedBox>
+    {[-0.5, 0.5].map((z) => <group key={z}><Beam from={[-0.9, 0.2, z]} to={[0, 2.5, z * 0.35]} /><Beam from={[0.9, 0.2, z]} to={[0, 2.5, z * 0.35]} /></group>)}
+    <group position={[0, 2.6, 0]} rotation={[0, 0, 0.16]}>
+      <RoundedBox args={[4.6, 0.3, 0.34]} radius={0.05}><meshStandardMaterial color={GREEN} roughness={0.4} /></RoundedBox>
+      <RoundedBox args={[0.55, 1.25, 0.42]} radius={0.12} position={[-2.35, -0.2, 0]}><meshStandardMaterial color={GREEN} roughness={0.4} /></RoundedBox>
+    </group>
+    <Beam from={[-2.55, 0.2, 0]} to={[-2.55, 1.6, 0]} r={0.045} color="#6b7683" />
+    <Beam from={[-2.55, 0.2, 0]} to={[-2.55, 0.65, 0]} r={0.2} color="#c62828" />
+    <Beam from={[2.05, 2.9, 0]} to={[1.75, 0.95, 0]} r={0.06} />
+    <mesh position={[1.75, 0.95, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.6, 0.6, 0.5, 40]} /><meshStandardMaterial color={AMBER} roughness={0.45} /></mesh>
+    <RoundedBox args={[1.1, 0.75, 0.9]} radius={0.06} position={[2.55, 0.6, 0]}><meshStandardMaterial color={INK} roughness={0.4} /></RoundedBox>
+    <Panel w={2.5} h={0.88} draw={drawAlert} position={[2.75, 3.75, 0.2]} rotation={[0, 0.2, 0]} />
+  </group>
+);
+
 const SCENES = {
+  agentboard: { Component: AgentBoard, camera: [0.4, 1.0, 10.6] },
+  'esp-hole': { Component: EspHole, camera: [0.6, 3.2, 11] },
+  'blink-crab': { Component: BlinkCrab, camera: [0.6, 1.1, 9.2] },
+  'video-skills': { Component: VideoSkills, camera: [0.8, 3.0, 11.8] },
+  'video-text': { Component: VideoText, camera: [0, 0.9, 9.4] },
+  'casequest-2026': { Component: Parvius, camera: [0.8, 2.2, 11] },
   interdomain: { Component: Interdomain, camera: [0, 1.6, 10.5] },
   'mnist-digit-recognition': { Component: Mnist, camera: [0, 6.2, 6.4] },
   'ai-efficiency-modeling': { Component: Bny, camera: [1.2, 3.4, 10.5] },

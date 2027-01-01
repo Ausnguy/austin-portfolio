@@ -6,7 +6,32 @@ import { isDark } from './ToolIcon';
 // Two layouts of the same data: wide (zones side by side) from large screens up, and tall (zones stacked) on phones.
 const LINE = 17;
 const TOOL_ROW = 34;
-const nodeHeight = (n) => 50 + n.lines.length * LINE + 8 + (n.tools?.length ? TOOL_ROW : 0) + 12;
+const TOOL_PITCH = 30;
+const chipWidth = (tool) => 28 + metaFor(tool).label.length * 6.6 + 12;
+
+// Tool chips wrap onto extra rows when they don't fit across the node, so a node can carry a whole stack.
+const toolRows = (n, w) => {
+  const rows = [];
+  let row = [];
+  let used = 0;
+  (n.tools ?? []).forEach((tool) => {
+    const cw = chipWidth(tool);
+    if (row.length && used + cw > w - 24) {
+      rows.push(row);
+      row = [];
+      used = 0;
+    }
+    row.push(tool);
+    used += cw;
+  });
+  if (row.length) rows.push(row);
+  return rows;
+};
+
+const nodeHeight = (n, w) => {
+  const rows = toolRows(n, w).length;
+  return 50 + n.lines.length * LINE + 8 + (rows ? TOOL_ROW + (rows - 1) * TOOL_PITCH : 0) + 12;
+};
 
 // Brand logo, or a lettered tile when the tool has no logo, drawn inside the diagram's SVG.
 const Glyph = ({ name, x, y, size }) => {
@@ -38,7 +63,7 @@ const layoutWide = ({ zones, nodes, edges }) => {
     zone.rect = { x: 10 + i * 345, y: 10, w: 290 };
     zone.nodes.forEach((id) => {
       const n = nodes[id];
-      const h = nodeHeight(n);
+      const h = nodeHeight(n, 258);
       const top = n.wideY ?? y;
       placed[id] = { x: zone.rect.x + 16, y: top, w: 258, h, zone: i };
       y = top + h + 40;
@@ -74,7 +99,7 @@ const layoutTall = ({ zones, nodes, edges }) => {
     let ny = top + 58;
     zone.nodes.forEach((id) => {
       const n = nodes[id];
-      const h = nodeHeight(n);
+      const h = nodeHeight(n, 308);
       placed[id] = { x: 26, y: ny, w: 308, h, zone: i };
       ny += h + 40;
     });
@@ -156,7 +181,7 @@ const Diagram = ({ spec, mode, label }) => {
 
       {Object.entries(placed).map(([key, p]) => {
         const n = spec.nodes[key];
-        let tx = p.x + 14;
+        const rows = toolRows(n, p.w);
         return (
           <g key={key}>
             <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="8" style={{ fill: 'rgb(var(--paper))', stroke: 'rgb(var(--grid))', strokeWidth: 1.4 }} />
@@ -164,17 +189,20 @@ const Diagram = ({ spec, mode, label }) => {
             {n.lines.map((line, i) => (
               <text key={line} x={p.x + 14} y={p.y + 54 + i * LINE} fontSize="13" className="fill-ink-soft">{line}</text>
             ))}
-            {n.tools?.map((tool) => {
-              const x = tx;
-              const name = metaFor(tool).label;
-              tx += 28 + name.length * 6.6 + 12;
-              const y = p.y + p.h - 12 - 22;
-              return (
-                <g key={tool}>
-                  <Glyph name={tool} x={x} y={y} size={22} />
-                  <text x={x + 28} y={y + 15.5} fontSize="12.5" fontWeight="500" className="fill-ink-soft">{name}</text>
-                </g>
-              );
+            {rows.map((row, ri) => {
+              let tx = p.x + 14;
+              const y = p.y + p.h - 12 - 22 - (rows.length - 1 - ri) * TOOL_PITCH;
+              return row.map((tool) => {
+                const x = tx;
+                const name = metaFor(tool).label;
+                tx += chipWidth(tool);
+                return (
+                  <g key={tool}>
+                    <Glyph name={tool} x={x} y={y} size={22} />
+                    <text x={x + 28} y={y + 15.5} fontSize="12.5" fontWeight="500" className="fill-ink-soft">{name}</text>
+                  </g>
+                );
+              });
             })}
           </g>
         );

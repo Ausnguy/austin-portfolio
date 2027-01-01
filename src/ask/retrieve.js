@@ -17,6 +17,7 @@ const SYNONYMS = [
   ['ml', 'machine', 'learning', 'model', 'models', 'ai', 'neural', 'pytorch', 'predict', 'prediction'],
   ['project', 'projects', 'built', 'build', 'building', 'shipped'],
   ['casequest', 'parvius', 'competition', 'conocophillips'],
+  ['talon', 'hackathon', 'drone', 'power', 'line', 'beryl', 'houston', 'lidar', 'yolo', 'vision'],
   ['learn', 'learned', 'lesson', 'lessons', 'takeaway'],
   ['business', 'amazon', 'ecommerce', 'toolandmore', 'revenue', 'entrepreneur'],
 ];

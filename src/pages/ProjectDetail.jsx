@@ -78,7 +78,7 @@ const ProjectDetail = () => {
         { id: 'how', label: 'How it works (technical)' },
         project.decisions && { id: 'decisions', label: 'Key decisions' },
         caseStudy.lessons && { id: 'learned', label: `What ${project.team ? 'we' : 'I'} learned` },
-        { id: 'stack', label: 'Tech stack' },
+        caseStudy.techStack && { id: 'stack', label: 'Tech stack' },
       ].filter(Boolean)
     : [];
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
@@ -89,7 +89,7 @@ const ProjectDetail = () => {
     ? project.videoCaption || project.title
     : project.pdf
       ? 'The project deck. Use the arrows to page through the slides.'
-      : project.title;
+      : project.imageCaption || project.title;
   const facts = [
     project.role && ['Role', project.role],
     project.event && ['Event', project.event],
@@ -113,14 +113,17 @@ const ProjectDetail = () => {
             <span className="text-sm font-semibold text-accent-ink">{project.category}</span>
             <StatusBadge status={project.status} />
           </div>
-          <h1 className="mt-2 font-sans text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-ink">{project.title}</h1>
+          <h1 className="mt-2 font-sans text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-ink">{project.headline ?? project.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft max-w-3xl">{project.description}</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             {project.links.github && (
               <a href={project.links.github} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><GitHubIcon />View code</a>
             )}
             {project.links.demo && (
-              <a href={project.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Live demo</a>
+              <a href={project.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">{project.links.demoLabel ?? 'Live demo'}</a>
+            )}
+            {project.links.devpost && (
+              <a href={project.links.devpost} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Devpost</a>
             )}
           </div>
         </Cell>
@@ -205,7 +208,7 @@ const ProjectDetail = () => {
                 <strong className="text-ink font-semibold">Figure 1.</strong> {figureCaption}
               </figcaption>
               {project.video ? (
-                <div className="media-frame aspect-video">
+                <div className={`media-frame ${project.videoPortrait ? 'mx-auto aspect-[9/16] w-full max-w-[400px]' : 'aspect-video'}`}>
                   <video
                     src={`${baseUrl}${project.video}`}
                     poster={`${baseUrl}${project.videoPoster}`}
@@ -243,6 +246,27 @@ const ProjectDetail = () => {
               <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{item.body}</p>
             </Cell>
           ))}
+        </Row>
+      )}
+
+      {/* A few real screens */}
+      {project.gallery && (
+        <Row>
+          <Cell id="A5" formula="=GALLERY()" pad={false}>
+            <div className="grid grid-cols-1 gap-px bg-grid sm:grid-cols-2">
+              {project.gallery.map((g) => (
+                <figure key={g.label} className="bg-paper">
+                  <a href={`${baseUrl}${g.src}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${g.label} full size`} className="block">
+                    <img src={`${baseUrl}${g.src}`} alt={`${g.label}: ${g.note}`} width="1600" height="900" loading="lazy" className="aspect-video w-full object-cover" />
+                  </a>
+                  <figcaption className="px-4 py-3 sm:px-5">
+                    <div className="text-[15.5px] font-semibold text-ink">{g.label}</div>
+                    <div className="text-[13.5px] leading-snug text-muted">{g.note}</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </Cell>
         </Row>
       )}
 

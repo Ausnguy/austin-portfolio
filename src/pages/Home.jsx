@@ -150,13 +150,13 @@ const Home = () => {
       {/* Featured project */}
       {spotlight && (
         <Row>
-          <Cell id="A3" span="col-span-12 lg:col-span-7" pad={false} formula={`=HYPERLINK("${spotlight.links.demo}", "${spotlight.shortTitle}")`}>
+          <Cell id="A3" span="col-span-12 lg:col-span-7" pad={false} formula={`=HYPERLINK("${spotlight.links.demo ?? spotlight.links.devpost}", "${spotlight.shortTitle}")`}>
             <div className="aspect-video bg-stage">
               <LoopVideo
                 src={`${baseUrl}${spotlight.videoLoop}`}
                 poster={`${baseUrl}${spotlight.videoLoopPoster}`}
                 to={`/projects/${spotlight.slug}`}
-                label="Open the Parvius case study and full demo video"
+                label={`Open the ${spotlight.shortTitle} case study and full demo video`}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -170,7 +170,11 @@ const Home = () => {
             <p className="mt-3 body-copy">{spotlight.description}</p>
             <div className="mt-auto pt-6 flex flex-wrap gap-2.5">
               <Link to={`/projects/${spotlight.slug}`} className="btn btn-primary">Case study + video</Link>
-              <a href={spotlight.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Live demo</a>
+              {spotlight.links.demo ? (
+                <a href={spotlight.links.demo} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Live demo</a>
+              ) : spotlight.links.devpost ? (
+                <a href={spotlight.links.devpost} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Devpost</a>
+              ) : null}
             </div>
           </Cell>
         </Row>

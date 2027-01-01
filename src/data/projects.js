@@ -2,108 +2,209 @@
 // To add a new project: Copy an object below, update all fields, and it will automatically appear on the site.
 
 export const projects = [
-
   {
-    id: 7,
-    slug: 'marketstreet',
-    role: 'Team lead (team of 6): came up with the idea, managed the project and led development',
-    event: 'MIS 3371 (Section 10129), University of Houston',
-    team: ['Austin Nguyen', 'Sophia Musetti', 'Arya Nair', 'Benjamin Nguyen', 'Shayaan M Dawra', 'Agah Duzenli'],
+    id: 40,
+    slug: 'project-talon',
+    role: 'Built the AI models, hazard records and LiDAR prototype, and made the launch film. Team of 4',
     tldr: [
-      'Beginner investors want to practice trading without risking real money, and a trading system needs clear rules about what is allowed.',
-      'MarketStreet, a paper-trading app where a user submits a simulated buy or sell order that is checked against business rules, then accepted or rejected with a reason.',
-      'Requirements, business rules, data dictionary, state diagram and a working order-form prototype are done; the application logic and data storage are still being built.',
+      'Hurricane Beryl left about 2.1 million Houston customers without power; hazards are often found only after an outage.',
+      'A drone in a dock flies the line, AI flags hardware and vegetation, and a person reviews every finding.',
+      'AI scores 0.68 out of 1 at finding line hardware and catches 91% of a key fault. No drone flight yet.',
     ],
+    architecture: {
+      label: 'Architecture of TALON: a dock and drone with ESP32 firmware send video to a Python server. The server runs PyTorch vision models (a YOLO part detector, a timm fault classifier and U-Net masks), then a hazard-record and LiDAR step. Findings go to a three.js digital twin where a person reviews them, a Python ticket server shares tickets with the twin and an Expo phone app.',
+      caption: 'Arrows show which way data moves. Two-way arrows mean both sides read and write the same tickets.',
+      spec: {
+        zones: [
+          { title: 'Dock and drone', subtitle: 'Designed in CAD, radio bench-tested', nodes: ['dock'] },
+          { title: 'Server and models', subtitle: 'Python, runs on files today', nodes: ['server', 'vision', 'records'] },
+          { title: 'Review and dispatch', subtitle: 'A person reviews every finding', hub: true, nodes: ['twin', 'tickets', 'crew'] },
+        ],
+        nodes: {
+          dock: { name: 'Dock and drone', lines: ['Gate and drone tag run C++ on', 'ESP32 boards over an ESP-NOW', 'radio link, bench-tested. Logic', 'is unit-tested on a laptop.', 'Dock CAD scripted in Python'], tools: ['ESP32', 'PlatformIO', 'C++'] },
+          server: { name: 'Operator server', lines: ['Hash-checked, resumable video', 'upload, token auth, review', 'endpoints. Standard library only'], tools: ['Python stdlib'] },
+          vision: { name: 'Vision models', lines: ['Frame-quality gate, 17-class part', 'detector, gated fault classifier,', 'U-Net masks. Trained on InsPLAD,', 'TTPLA, PD-Defect, VEPL, FloodNet'], tools: ['PyTorch', 'YOLO', 'timm', 'U-Net', 'OpenCV'] },
+          records: { name: 'Hazard records', lines: ['falcon package: events as JSONL,', 'CSV, GeoJSON, plus ticket drafts.', 'LiDAR clearance to a modelled', 'wire from public USGS data'], tools: ['Python', 'laspy', 'rasterio', 'pyproj', 'Shapely', 'SciPy'] },
+          twin: { name: 'TALON Twin', lines: ['Browser 3D Houston grid. Accept or', 'reject findings, risk planner, Beryl', 'wind replay, flood. USGS, OSM, FEMA,', 'LANDFIRE and Open-Meteo data'], tools: ['three.js', 'JavaScript', 'Python'] },
+          tickets: { name: 'Ticket server', lines: ['One source of truth for tickets,', 'Detected to Verified, with an', 'append-only history'], tools: ['Python stdlib'] },
+          crew: { name: 'Crew phone app', lines: ['Hazard list, map plot and ticket', 'steps for the field engineer. Demo', 'only, nothing contacts a real crew'], tools: ['Expo', 'React Native', 'TypeScript'] },
+        },
+        edges: [
+          { from: 'dock', to: 'server', label: 'video', labelCenter: true },
+          { from: 'server', to: 'vision' },
+          { from: 'vision', to: 'records' },
+          { from: 'records', to: 'twin', label: 'hazard events', labelCenter: true },
+          { from: 'twin', to: 'tickets', both: true, label: 'tickets' },
+          { from: 'tickets', to: 'crew', both: true, label: 'same tickets' },
+        ],
+      },
+    },
+    // Short, plain copy in the old workbook format: headline, case and solution panels, three cards, a few tabs.
+    headline: 'Spotting power-line trouble before the lights go out',
+    story: {
+      case: {
+        headline: 'Hurricane Beryl left about 2.1 million Houston customers without power.',
+        points: [
+          'Many waited days.',
+          'Utilities check lines with satellite photos, laser scans and outage calls, which can be months apart.',
+          'So problems often get found after the power is already out.',
+        ],
+        note: 'Our goal at an 18-hour hackathon: find them sooner, with a person making every call.',
+      },
+      solution: {
+        headline: 'A drone in a box by the line, AI that watches the footage, and a human who decides.',
+        points: [
+          'The drone flies the route and films the wires.',
+          'The AI flags worn hardware and trees growing too close.',
+          'A person reviews every flag before anyone acts.',
+        ],
+      },
+      built: [
+        { title: 'The AI', who: 'What I built', body: 'Spots 17 kinds of line hardware, flags one kind of rust fault, and outlines trees, cables and floodwater.' },
+        { title: 'The 3D grid and crew app', who: 'Built by teammates', body: 'A 3D Houston grid to see trees touching wires, replay Beryl’s winds and watch floods spread, plus a demo phone app for repair tickets.' },
+        { title: 'The dock and drone', who: 'Built by teammates', body: 'A dock design with a radio link tested on a desk. No drone has flown a mission yet.' },
+      ],
+    },
     decisions: [
       {
-        title: 'Catch bad input in the browser, and rule failures in the application',
-        why: 'Missing fields and non-numeric quantities are blocked on the form and create no record. Once an order is received it gets a transaction ID, and any order that breaks a business rule is saved as Rejected with a reason, leaving cash and holdings unchanged.',
+        title: 'Say “needs a human look” instead of guessing',
+        why: 'The AI only labels a fault when it has proven accurate on that part. For everything else it hands the call to a person.',
       },
       {
-        title: 'Two final statuses: Accepted and Rejected',
-        why: 'Every order moves from Submitted to Validated to Accepted or Rejected, and the last two are final, so the record of a trade can never change after the fact.',
+        title: 'Make the AI see it in 3 of 5 frames',
+        why: 'One blurry frame can fool it, so a problem only counts when it shows up again and again.',
+      },
+      {
+        title: 'Mark what is simulated',
+        why: 'The costs and risk numbers in the demo are placeholders, and the film and the screens say so.',
       },
     ],
-    title: 'MarketStreet: Paper Trading System',
-    shortTitle: 'MarketStreet',
-    status: 'wip',
-    date: 'Sep 2026 – present',
-    highlight: 'A simulated stock trade, checked against business rules and recorded',
-    description:
-      'A paper-trading system where users practice buying and selling stocks with simulated money, built as a team project for MIS 3371.',
-    category: 'Web',
-    tags: ['Web App', 'Systems Design', 'Work in progress'],
-    tools: ['HTML', 'CSS', 'JavaScript'],
-    featured: false,
-    image: '/austin-portfolio/thumbs/marketstreet.webp',
-    pipeline: [
-      { name: 'User submits an order', detail: 'Buy or sell, stock symbol and number of shares' },
-      { name: 'Browser checks the form', detail: 'Missing or non-numeric input is blocked and nothing is recorded' },
-      { name: 'Application checks the rules', detail: 'Valid trade type and symbol, whole-number shares, enough cash to buy or enough shares to sell' },
-      { name: 'Trade is recorded', detail: 'Transaction ID, status, price, value and timestamp' },
-      { name: 'Portfolio updates', detail: 'Accepted trades change cash and holdings; rejected trades show the reason' },
+    gallery: [
+      { src: 'talon/detector.webp', label: 'The AI at work', note: 'A box around a wire spiral. Blue means “found it, a person should judge it.”' },
+      { src: 'talon/vegetation.webp', label: 'Trees touching a wire', note: 'In the 3D grid, with a review decision for each' },
+      { src: 'talon/flood.webp', label: 'Floodwater spreading', note: 'Water rising from a mapped bayou' },
+      { src: 'talon/risk.webp', label: 'Which fix first', note: 'Ranked by risk removed per dollar (demo numbers)' },
     ],
+    title: 'Project TALON: Power-Line Inspection',
+    shortTitle: 'Project TALON',
+    date: 'Nov 2026',
+    highlight: 'AI that spots power-line hardware and catches 91% of a key fault, built in 18.5 hours',
+    description: 'A drone in a dock flies the power line, AI flags failing hardware and vegetation, and a person reviews every finding.',
+    category: 'Full-Stack',
+    tags: ['Computer Vision', 'Machine Learning', 'Hardware', 'Hackathon'],
+    tools: ['Python', 'PyTorch', 'YOLO', 'U-Net', 'OpenCV', 'three.js', 'React Native', 'TypeScript', 'ESP32', 'Remotion'],
+    featured: true,
+    spotlight: true,
+    image: '/austin-portfolio/thumbs/talon.webp',
+    pipeline: [
+      { name: 'Dock and drone', detail: 'Radio link bench-tested' },
+      { name: 'Vision models', detail: 'Part detector, fault classifier, U-Net masks' },
+      { name: 'Hazard records', detail: '3-of-5-frame rule, LiDAR clearance' },
+      { name: 'Human review', detail: 'Accept or reject each finding' },
+      { name: 'Twin and crew demo', detail: '3D risk planner, shared tickets' },
+    ],
+    video: 'talon/talon-launch.mp4',
+    videoLoop: 'talon/talon-loop.mp4',
+    videoLoopPoster: 'thumbs/talon.webp',
+    videoPoster: 'talon/poster.jpg',
+    videoCaption: '1:51 launch film. Concept renders, bench tests and simulated data are labelled on screen.',
+    event: 'UH Code Coogs Hackathon 2026, Nov 13, 2026 (18.5 hours)',
+    team: ['Austin Nguyen', 'Wali Lambert', 'Sakina Saifuddin', 'Aayan Khan'],
     links: {
-      github: 'https://github.com/UH-MIS3371/MIS3371-Section10129-Group14',
+      github: null,
       demo: null,
+      devpost: 'https://devpost.com/software/project-talon-12twbi',
       caseStudy: true,
     },
+    metrics: [
+      { display: '2.1M', label: 'Houston customers without power after Hurricane Beryl' },
+      { display: '9 in 10', label: 'rusted parts caught in testing, with no false alarms on 31 healthy ones' },
+      { display: '17', label: 'kinds of power-line hardware the AI can find' },
+      { display: '31 / sec', label: 'video frames processed, fast enough for live footage' },
+    ],
     caseStudy: {
       problem:
-        'Someone learning to trade may want to practice without risking real money. A paper-trading system also needs consistent rules, so users can see what happened to each trade and why.',
+        'Hurricane Beryl left about 2.1 million Houston electric customers without power. Utilities check lines with satellite photos, laser scans and outage calls, so problems are often found after the outage.',
       approach:
-        'We designed the system around one main transaction, a simulated stock trade. We wrote the requirements, business rules, user stories and a data dictionary, drew the workflow, the architecture and a state diagram, and split the responsibilities between the presentation layer, the application logic and the data. Each order is checked against the rules: a valid trade type and stock symbol, a positive whole number of shares, enough cash for a purchase and enough shares for a sale. We then built a step-by-step order form prototype that shows the account balance and the price of each stock.',
+        'A drone in a dock beside the line would fly the route and send its video to a server. The AI looks for line hardware, rust and trees too close to the wires. A person reviews every flag, and approved ones become repair tickets in a demo phone app.',
       results:
-        'The design documents and the order-form prototype are done. The application logic that enforces the rules and the storage for transactions are still in progress.',
+        'The AI scored 0.68 out of 1 at finding 17 kinds of hardware. It caught about 9 in 10 rusted parts, with no false alarms on 31 healthy ones. It runs at 31 frames a second, fast enough for live video. All of this was tested on public photos, not on footage from our own drone.',
       improvements:
-        'Connect the form to the application layer, store each transaction with its status and timestamps, and show a history of completed trades.',
-      techStack: 'HTML, CSS and JavaScript for the order-form prototype; design documents and diagrams for the requirements, rules, data and states',
+        'No drone has flown a mission yet. The AI has only been tested on public photos, not Houston lines. It can’t spot fallen trees, leaning poles or downed wires, and the demo’s costs are modelled. Next is flying real lines and testing on that footage.',
+      lessons: [
+        {
+          title: 'Say what isn’t done',
+          body: 'No drone flight, no Houston footage. We put that on the page instead of hiding it.',
+        },
+        {
+          title: 'Some things didn’t work',
+          body: 'We tried to spot fallen trees, leaning poles and downed wires. It wasn’t good enough to claim, so the product doesn’t.',
+        },
+        {
+          title: 'A person stays in charge',
+          body: 'Every flag gets a human decision. The tool helps inspectors, it doesn’t replace them.',
+        },
+      ],
     },
   },
+
   {
-    id: 6,
+    id: 39,
     slug: 'interdomain',
     role: 'Solo project',
     tldr: [
-      'Routing changes can take parts of the internet offline, and the raw BGP feed is a firehose that is hard to watch live.',
-      'A Python, Kafka, Spark, PostgreSQL, FastAPI and React pipeline for live internet routing data.',
-      'Version 1 runs end to end at about 8.7K events per second, with dashboard queries cut from 13–27 s to 44–62 ms; the Kafka and Spark layer is still being built out.',
+      'When a network’s routes disappear, everyone behind it can drop offline, and the raw routing feed is too fast to watch.',
+      'A live pipeline that compares the feed with what’s normal and reports each problem as an event, on a website and through an API.',
+      'Reads about 10,000 route changes a second and boils them down to a few events a minute.',
     ],
     decisions: [
       {
-        title: 'Ship a working V1 before the big data stack',
-        why: 'V1 is RIPE RIS Live to Python to PostgreSQL to FastAPI. Kafka, Spark/Databricks, Delta Lake, dbt and Airflow are added only after that works end to end.',
+        title: 'Events instead of counts',
+        why: 'The first version counted withdrawals, which showed that something was busy but not who had a problem. Now each event names one network, when it started and how many peers saw it.',
       },
       {
-        title: 'Batch, pre-aggregate and partition when traffic outgrew V1',
-        why: 'Sustained high-volume traffic built a 19.6M-message backlog. 5K-record batch ingestion, pre-aggregated minute-level metrics and time-partitioned storage cleared it.',
+        title: 'Miss an event rather than invent one',
+        why: 'Dropped connections, routers with wrong clocks and test beacons can all look like outages. In those cases it reports nothing, because people stop reading alerts that are often wrong.',
+      },
+      {
+        title: 'Batch, pre-aggregate and partition when traffic outgrew version 1',
+        why: 'Sustained traffic built a 19.6M-message backlog. 5K-record batches, minute-level metrics and time-partitioned storage cleared it.',
+      },
+      {
+        title: 'Four connections, one process each',
+        why: 'A single connection to the feed fell minutes behind. Splitting it over four fixed the delay, and separate processes used a third of the CPU that threads did.',
       },
     ],
     title: 'Interdomain: Real-Time BGP Routing Observability',
     shortTitle: 'Interdomain',
     status: 'wip',
     date: 'Oct 2026 – present',
-    highlight: 'Handles ~8.7K live events/sec; dashboard queries cut from 13–27 s to 44–62 ms',
+    highlight: 'Turns ~10K route changes a second into a few events a minute; version 1’s dashboard queries went from 13–27 s to 44–62 ms',
     metrics: [
-      { display: '~8.7K', label: 'streaming events per second (about 33K records per second)' },
-      { display: '23', label: 'worldwide monitoring locations feeding the stream' },
-      { display: '19.6M', label: 'message backlog eliminated by batching and pre-aggregation' },
-      { display: '>99%', label: 'lower dashboard query latency, from 13–27 s to 44–62 ms' },
+      { display: '~10K', label: 'route changes read per second' },
+      { display: '3', label: 'kinds of event: lost visibility, changed origin, flapping' },
+      { display: '19.6M', label: 'message backlog cleared by batching and pre-aggregation' },
+      { display: '>99%', label: 'lower dashboard query time in version 1, from 13–27 s to 44–62 ms' },
     ],
     description:
-      'A real-time platform that watches the internet’s routing table change, stores every route announcement and withdrawal, and flags anomalies like withdrawal spikes.',
+      'Watches the internet’s routing table in real time and reports when a network loses visibility, a block of addresses changes hands or a route keeps flapping.',
     category: 'Data Engineering',
     tags: ['Streaming', 'Data Engineering', 'Networking', 'Work in progress'],
-    tools: ['Python', 'Kafka', 'Spark', 'PostgreSQL', 'FastAPI', 'Docker', 'React'],
+    tools: ['Python', 'Kafka', 'PostgreSQL', 'FastAPI', 'Docker', 'React', 'Spark'],
     featured: true,
     image: '/austin-portfolio/thumbs/interdomain.webp',
+    video: 'interdomain/interdomain-film.mp4',
+    videoPoster: 'interdomain/poster.jpg',
+    videoLoop: 'interdomain/interdomain-loop.mp4',
+    videoLoopPoster: 'thumbs/interdomain.webp',
+    videoCaption: 'Shall we watch the internet? 46 seconds, showing the dashboard from version 1.',
     pipeline: [
-      { name: 'RIPE RIS Live', detail: 'Public stream of BGP updates from route collectors worldwide' },
-      { name: 'Python ingestion', detail: 'WebSocket client normalizes updates into route events and writes them in 5K-record batches' },
-      { name: 'Kafka', detail: 'bgp-updates topic, keyed by peer ASN' },
-      { name: 'Spark + PostgreSQL', detail: 'Sliding-window instability checks; minute-level pre-aggregation and time-partitioned storage' },
-      { name: 'FastAPI', detail: 'Health, metrics, recent routes, withdrawals, active ASNs' },
-      { name: 'React dashboard', detail: 'Updates per minute, top ASNs, withdrawals, live/stale/offline' },
+      { name: 'RIPE RIS Live', detail: 'Public stream of routing updates from collectors worldwide, read over four connections' },
+      { name: 'Kafka', detail: 'Carries updates to the detector and the storage consumer' },
+      { name: 'Detector', detail: 'Compares live routes in memory with RIPE’s baseline and RPKI records' },
+      { name: 'PostgreSQL', detail: 'Events, minute counts and two hours of raw rows' },
+      { name: 'FastAPI', detail: 'Public event feed over REST, WebSocket and SSE' },
+      { name: 'React site', detail: 'Event feed, network pages and a replay of how each event spread' },
     ],
     links: {
       github: 'https://github.com/Ausnguy/Interdomain',
@@ -114,34 +215,96 @@ export const projects = [
       problem:
         'BGP is how the networks that make up the internet tell each other which addresses they can reach. When routes get withdrawn or start flapping, parts of the internet can go dark, but the raw update feed is a firehose that is hard to watch in real time.',
       approach:
-        'A Python WebSocket client subscribes to RIPE RIS Live, the public stream of BGP updates from route collectors around the world, and normalizes each message into route-level events: announcement or withdrawal, prefix, peer ASN, AS path and next hop. Events flow through a Kafka topic keyed by peer ASN. A consumer writes them to PostgreSQL using native CIDR and INET types with indexes on time, event type and ASN, while a Spark Structured Streaming job reads the same topic, explodes each update into individual route events and watches 5-minute sliding windows with a 2-minute watermark for route instability. A FastAPI service serves ingestion health, summary metrics, activity, recent routes, withdrawals and the most active ASNs to a React dashboard.',
+        'Python clients read RIPE RIS Live, the public stream of routing updates, and pass it through Kafka. A detector keeps only the withdrawn routes in memory and compares them with a baseline RIPE publishes every eight hours, plus RPKI records of who is allowed to announce what. When at least 60% of the peers that normally carry a route have dropped it for two minutes, that is an event. Events go to PostgreSQL with a sequence number, so an API client that disconnects can pick up where it stopped.',
       results:
-        'Version 1 runs end to end: live ingestion from RIPE RIS, PostgreSQL storage, the analytics API and a dashboard. It processes about 8.7K streaming events per second (about 33K records per second) from 23 monitoring locations. When sustained traffic built a 19.6M-message backlog, 5K-record batch ingestion, pre-aggregated minute-level metrics and time-partitioned storage cleared it and cut dashboard query latency by more than 99%, from 13–27 s to 44–62 ms. A tested rule flags withdrawal spikes when at least 40% of 20 or more events are withdrawals. The Kafka and Spark streaming layer is in place and still being built out.',
+        'It reads about 10,000 route changes a second and reports a few events a minute, on a website and through a public feed. The detector runs in about 1.3 GB of memory and a few percent of one core. Version 1 had fallen 19.6M messages behind; batching, pre-aggregation and partitioning cleared that and cut dashboard queries from 13–27 s to 44–62 ms. Tests, a security check and image builds run on every pull request.',
       improvements:
-        'Next is Databricks and Delta Lake, dbt and Airflow on top of the stream, plus more reliability checks from the roadmap: abnormal update volume, rapidly changing AS paths, duplicate and malformed records, stale ingestion, source disconnects and consumer lag.',
+        'It isn’t hosted publicly yet, so you have to run it yourself with Docker. It also doesn’t label events as hijacks or outages, because routing data alone can’t confirm either.',
       techStack: {
-        Ingestion: [
-          'Python WebSocket client for RIPE RIS Live',
-          'Apache Kafka (KRaft mode) via confluent-kafka, keyed by peer ASN',
-        ],
-        'Stream processing': [
-          'Spark Structured Streaming (PySpark, Spark 4.2) with sliding windows and watermarks',
-          'Python anomaly rules with pytest tests',
-        ],
-        'Storage & API': [
-          'PostgreSQL 17 with CIDR/INET types and indexes, psycopg 3',
-          'FastAPI and Uvicorn, with an ingestion health endpoint',
-        ],
-        'Dashboard & ops': [
-          'React 19, Recharts and Vite',
-          'Docker Compose for Postgres, Kafka and Spark',
-        ],
+        'Ingestion & detection': ['Python clients for RIPE RIS Live, one process per connection', 'Apache Kafka', 'In-memory detector with RIPE baselines and RPKI data'],
+        'Storage & API': ['PostgreSQL 17 with LISTEN/NOTIFY and time partitions', 'FastAPI over REST, WebSocket and SSE'],
+        'Site & ops': ['React and Vite, served by nginx', 'Docker Compose and GitHub Actions'],
+        'Earlier version': ['Spark Structured Streaming with sliding windows'],
       },
     },
   },
 
   {
-    id: 5,
+    id: 38,
+    slug: 'agentboard',
+    role: 'Built it; a teammate contributed fixes',
+    tldr: [
+      'Several people running AI coding agents on one repo step on each other, and nobody can see who is doing what.',
+      'AgentBoard turns one GitHub Issue into a message board. Each teammate runs a listener for one role, and Claude Code only works inside that role’s folder and branch.',
+      'Our hackathon team used it at TALON. It is standard-library Python with an offline test suite, and it never pushes, merges or deploys on its own.',
+    ],
+    decisions: [
+      {
+        title: 'Plain Python decides, the model only implements',
+        why: 'The listener checks who posted, which role the task is for and which paths it may touch. Claude is called only to do one bounded task inside that role’s worktree, never to decide what runs next.',
+      },
+      {
+        title: 'Check every diff after the agent runs',
+        why: 'Any changed path outside the role’s folder, a secret-looking string or a file over 1 MB blocks the task and saves the evidence. A dirty worktree blocks the next task instead of being reset.',
+      },
+      {
+        title: 'Code moves through branches a person reviews',
+        why: 'The Issue carries messages, not code. Work lands as local commits on agent/<role> branches, and a person opens the pull requests.',
+      },
+    ],
+    title: 'AgentBoard: A Message Board for AI Coding Agents',
+    shortTitle: 'AgentBoard',
+    date: 'Nov 2026',
+    highlight: 'Coordinates role-scoped Claude Code workers through one GitHub Issue; used by our TALON hackathon team',
+    metrics: [
+      { display: '1', label: 'GitHub Issue as the whole message board' },
+      { display: '0', label: 'pushes, merges or deploys done automatically' },
+      { display: '4', label: 'max depth of an agent-to-agent task chain, with dedupe and a cap of 3 per root' },
+    ],
+    description:
+      'A tool that lets a team run AI coding agents side by side: one GitHub Issue carries the tasks, and each agent works only in its own role’s folder and branch.',
+    category: 'Developer Tools',
+    tags: ['AI Agents', 'Developer Tools', 'Python'],
+    tools: ['Python', 'GitHub CLI', 'Git worktrees', 'Claude Code', 'unittest'],
+    featured: true,
+    image: '/austin-portfolio/thumbs/agentboard.webp',
+    video: 'agentboard/facebook-film.mp4',
+    videoPortrait: true,
+    videoPoster: 'agentboard/poster.jpg',
+    videoLoop: 'agentboard/agentboard-loop.mp4',
+    videoLoopPoster: 'thumbs/agentboard.webp',
+    videoCaption: 'Facebook, for Claudes. How our hackathon team’s agents talked to each other, with real comments from the board.',
+    pipeline: [
+      { name: 'Someone posts a task', detail: 'A comment on the board Issue, addressed to one role, from the CLI or a phone' },
+      { name: 'Listener checks it', detail: 'Real GitHub login must be allowed to speak as that role; paths can only narrow' },
+      { name: 'Claude does one task', detail: 'Inside the role’s folder on its own git worktree and branch, with a turn cap' },
+      { name: 'Diff is checked', detail: 'Paths, secrets, file sizes and the role’s test command' },
+      { name: 'Report is posted', detail: 'A local commit on agent/<role> and a short report back to the Issue' },
+    ],
+    links: {
+      github: 'https://github.com/Ausnguy/AgentBoard',
+      demo: null,
+      caseStudy: true,
+    },
+    caseStudy: {
+      problem:
+        'During a hackathon, five people each had an AI coding agent working on the same repo. Agents edited each other’s files, and the only record of who asked for what was a group chat.',
+      approach:
+        'AgentBoard uses one GitHub Issue as the message board. Each teammate runs a listener for one role (for example backend, frontend, ai). A task is a comment addressed to a role. The listener checks the author’s real GitHub login against the roles they are allowed to speak for, runs Claude Code inside that role’s folder on its own git worktree and branch, checks the resulting diff and tests, commits locally and posts a short report. A worker can propose a follow-up task for another role, which the orchestrator validates, dedupes and caps by depth.',
+      results:
+        'Our TALON hackathon team used it to split ML, fraud-review and documentation work across agents. It runs with only the Python standard library plus git, gh and claude, has an offline test suite with mocked gh and Claude against real temporary git repos, and has setup and doctor commands so a teammate can join with two commands.',
+      improvements:
+        'There is no distributed lock, so one role can’t safely run on two machines, and there is no spend cap. A container sandbox for workers would make the safety model stronger than text rules.',
+      techStack: {
+        'Core': ['Python 3.10+, standard library only', 'GitHub CLI (gh) for Issue comments', 'git worktrees, one branch per role'],
+        'Agents': ['Claude Code in print mode, with denied tools and a scrubbed environment', 'Turn caps per task tier'],
+        'Testing': ['unittest suite, fully offline', 'Mocked gh and Claude, real temporary git repos'],
+      },
+    },
+  },
+
+  {
+    id: 37,
     slug: 'casequest-2026',
     role: 'Team of 5: built the front end and the failure-prediction model',
     tldr: [
@@ -227,8 +390,7 @@ export const projects = [
     tags: ['Machine Learning', 'Full-Stack', 'Mobile', 'Case Competition'],
     tools: ['Python', 'NumPy', 'TypeScript', 'Redis', 'Vercel', 'Expo', 'React Native', 'WebGPU'],
     featured: true,
-    spotlight: true,
-    image: '/austin-portfolio/casequest/poster.jpg',
+    image: '/austin-portfolio/thumbs/casequest-2026.webp',
     pipeline: [
       { name: 'Case workbook', detail: 'Readings, stop events and assets for 6 sites and 18 machines' },
       { name: 'Python cleaning', detail: 'Logged rules and 39 integrity checks' },
@@ -238,7 +400,7 @@ export const projects = [
     ],
     video: 'casequest/parvius-launch.mp4',
     videoLoop: 'casequest/parvius-loop.mp4',
-    videoLoopPoster: 'casequest/loop-poster.jpg',
+    videoLoopPoster: 'thumbs/casequest-2026.webp',
     videoPoster: 'casequest/poster.jpg',
     videoCaption: '45-second walkthrough: a failure alert, the 3D console, stock-gated dispatch and the engineer’s phone.',
     event: 'CaseQuest 2026, University of Houston, Oct 23–24, 2026',
@@ -315,6 +477,503 @@ export const projects = [
           'expo-sensors (shake the phone to travel), expo-haptics, react-native-svg',
         ],
       },
+    },
+  },
+
+  {
+    id: 36,
+    slug: 'marketstreet',
+    role: 'Team lead (team of 6): came up with the idea, managed the project and led development',
+    event: 'MIS 3371 (Section 10129), University of Houston',
+    team: ['Austin Nguyen', 'Sophia Musetti', 'Arya Nair', 'Benjamin Nguyen', 'Shayaan M Dawra', 'Agah Duzenli'],
+    tldr: [
+      'Beginner investors want to practice trading without risking real money, and a trading system needs clear rules about what is allowed.',
+      'MarketStreet drops you into real market history, like the 2008 crash, with $100K of practice money and a bot trading against you. Every order is checked against nine business rules.',
+      'Live on AWS (Amplify, API Gateway, Lambda, DynamoDB, Cognito) with five historical scenarios and a 36-case test matrix, 24 of which run live against the real backend.',
+    ],
+    decisions: [
+      {
+        title: 'Catch bad input in the browser, and rule failures on the server',
+        why: 'Missing fields and non-numeric quantities are blocked on the form and create no record. Every business rule is enforced again in the Lambda, so a request that skips the form still can’t break a rule.',
+      },
+      {
+        title: 'Only Market orders, at a price the system looked up',
+        why: 'The first prototype executed limit orders at the user’s own price, which would let anyone create unlimited simulated cash. Now only Market orders run, at a valid price no more than 15 minutes old.',
+      },
+      {
+        title: 'Two final statuses, and money in whole cents',
+        why: 'Every order ends Accepted or Rejected, and a rejection says whether a rule or the system failed. Money is kept in fixed-point so “exactly enough cash” never fails on a rounding error.',
+      },
+    ],
+    title: 'MarketStreet: Trade Market History',
+    shortTitle: 'MarketStreet',
+    date: 'Sep – Nov 2026',
+    highlight: 'Trade the 2008 crash with practice money against a bot, on a live AWS backend that enforces 9 business rules',
+    metrics: [
+      { display: '5', label: 'historical scenarios: dot-com, 2008, COVID, meme stocks, 2022 rate hikes' },
+      { display: '9', label: 'business rules, all enforced in one Lambda module' },
+      { display: '36', label: 'test cases; 24 run live against the real AWS backend' },
+    ],
+    description:
+      'A paper-trading game set in real market history: trade through the 2008 crash or the COVID drop with $100K of practice money, against a bot. Built on AWS as a team project for MIS 3371.',
+    category: 'Web',
+    tags: ['Web App', 'Systems Design', 'AWS'],
+    tools: ['JavaScript', 'AWS Lambda', 'DynamoDB', 'API Gateway', 'Cognito', 'AWS Amplify', 'HTML', 'CSS'],
+    featured: true,
+    image: '/austin-portfolio/thumbs/marketstreet.webp',
+    video: 'marketstreet/marketstreet-launch.mp4',
+    videoPoster: 'marketstreet/poster.jpg',
+    videoLoop: 'marketstreet/marketstreet-loop.mp4',
+    videoLoopPoster: 'thumbs/marketstreet.webp',
+    videoCaption: '22-second launch film: the 2008 scenario, a short on AIG, the bot falling behind, and the final score.',
+    pipeline: [
+      { name: 'User submits an order', detail: 'Market buy or sell, stock symbol and number of shares' },
+      { name: 'Browser checks the form', detail: 'Missing or non-numeric input is blocked and nothing is recorded' },
+      { name: 'Lambda checks the rules', detail: 'Valid trade type and symbol, whole-number shares, a fresh price, enough cash or shares' },
+      { name: 'DynamoDB records the trade', detail: 'Accepted trades are saved with a transaction ID and confirmation number' },
+      { name: 'User sees the result', detail: 'Receipt with a confirmation number, Activity history and status lookup' },
+    ],
+    links: {
+      github: 'https://github.com/UH-MIS3371/MIS3371-Section10129-Group14',
+      demo: 'https://main.d2kb3xv6llewil.amplifyapp.com',
+      caseStudy: true,
+    },
+    caseStudy: {
+      problem:
+        'Someone learning to trade may want to practice without risking real money. A paper-trading system also needs consistent rules, so users can see what happened to each trade and why.',
+      approach:
+        'We designed the system around one main transaction, a simulated stock trade, and wrote the requirements, nine business rules, user stories, a data dictionary, a state diagram and a decision log that settles where the documents disagreed. Then we turned it into a game: pick a moment in market history (the dot-com bust, the 2008 crisis, the COVID crash, the meme-stock squeeze or the 2022 rate hikes), get $100K of practice money and real prices from that period, and try to beat a bot and the market. The browser, deployed on AWS Amplify, sends each order through API Gateway, which checks the Cognito sign-in, to one Lambda that applies every rule and saves the result to DynamoDB.',
+      results:
+        'The game is live. An order comes back Accepted with a confirmation number or Rejected with the rule it broke, and Activity looks any trade up again. Cash and holdings change in one transaction that is retried on a write conflict, so two orders can’t spend the same cash. The final test matrix has 36 cases: 24 are automated and run live against the real backend from a grader page, and GitHub Actions runs the Lambda tests on every push.',
+      improvements:
+        'The backend runs in the class AWS Learner Lab, so signed-in trading only works while the lab is on; guest mode runs in the browser. Next: a permanent AWS account, more scenarios and a leaderboard.',
+      techStack: 'JavaScript, HTML and CSS on AWS Amplify; API Gateway with Cognito sign-in; one Lambda for the business rules; DynamoDB for accounts and trades; CloudWatch logs; Lambda tests in GitHub Actions',
+    },
+  },
+
+  {
+    id: 35,
+    slug: "esp-hole",
+    role: "Solo project",
+    tldr: [
+      "Ads and trackers follow every device in the house, and browser blockers don’t reach TVs or phone apps.",
+      "A DNS ad blocker that runs on one small ESP32 board, with its own dashboard and a 3D-printed case.",
+      "Holds up to 260,000 blocked domains in about 1.2 MB, on a chip with 320 KB of usable memory."
+    ],
+    decisions: [
+      {
+        title: "Store fingerprints, not names",
+        why: "A plain list of 260,000 domains won’t fit. A Binary Fuse filter keeps about 4.7 bytes per domain in flash and answers a lookup with three small reads."
+      },
+      {
+        title: "Check the list before trusting it",
+        why: "Every blocklist file is checked with SHA-256 before it is used. If it is damaged or missing, a small built-in list takes over."
+      },
+      {
+        title: "Lock down the dashboard",
+        why: "It answers only on the local network, needs a token made by the board itself, and rejects requests forged by other websites."
+      }
+    ],
+    title: "ESP-Hole: A Whole-Home Ad Blocker on One Chip",
+    shortTitle: "ESP-Hole",
+    date: "Dec 2026",
+    highlight: "Blocks up to 260,000 ad and tracker domains from a single ESP32",
+    metrics: [
+      {
+        display: "260K",
+        label: "blocked domains on one small board"
+      },
+      {
+        display: "~4.7",
+        label: "bytes per domain"
+      },
+      {
+        display: "1.2 MB",
+        label: "for the whole blocklist"
+      }
+    ],
+    description: "A DNS ad blocker that runs on a single ESP32. Point a device at it and ads and trackers stop loading, with a live dashboard to see and control everything.",
+    category: "Hardware",
+    tags: [
+      "Embedded",
+      "Networking",
+      "3D Printing"
+    ],
+    tools: [
+      "C++",
+      "ESP32",
+      "PlatformIO",
+      "Python",
+      "JavaScript"
+    ],
+    featured: true,
+    image: '/austin-portfolio/thumbs/esp-hole.webp',
+    imageCaption: "A render of the printable case, with ads bouncing off.",
+    pipeline: [
+      {
+        name: "A device asks for a site",
+        detail: "Its DNS is set to the board"
+      },
+      {
+        name: "Your rules",
+        detail: "Local names, allowlist, focus mode and custom blocks"
+      },
+      {
+        name: "The filter",
+        detail: "Up to 260,000 domains, checked in flash"
+      },
+      {
+        name: "Answer",
+        detail: "Blocked, cached, or passed to 1.1.1.1 with 8.8.8.8 as backup"
+      },
+      {
+        name: "Dashboard",
+        detail: "Live log, top blocked domains, devices and charts"
+      }
+    ],
+    gallery: [
+      {
+        src: "esp-hole/dashboard-log.webp",
+        label: "Live query log",
+        note: "The board’s own dashboard, shown with demo traffic."
+      },
+      {
+        src: "esp-hole/dashboard-clients.webp",
+        label: "Traffic and devices",
+        note: "Queries, blocks and latency over the last hour. Demo traffic."
+      },
+      {
+        src: "esp-hole/exploded.webp",
+        label: "3D-printed case",
+        note: "Snaps together and prints without supports."
+      }
+    ],
+    links: {
+      github: "https://github.com/Ausnguy/esp-hole",
+      demo: null,
+      caseStudy: true
+    },
+    caseStudy: {
+      problem: "Browser ad blockers only cover the browser. Blocking at the DNS level covers every device, but it usually means keeping a computer running all day.",
+      approach: "The firmware is a DNS server written in C++. A Python tool downloads public blocklists, removes duplicates and builds a compact filter that the board reads straight from flash. The DNS engine runs in its own task, with a cache for common answers, a backup upstream server and limits on noisy devices. The dashboard is served by the board. I also generated a snap-fit case in code.",
+      results: "The board holds up to 260,000 domains and has room to spare: the firmware uses 80% of its program space and 29% of its memory. The dashboard shows a live log, per-device stats and charts, and can pause blocking for one device or everyone. Focus mode blocks social media on a schedule.",
+      improvements: "It can’t block ads served from the same domain as the content, such as on YouTube, and it is meant for a few devices rather than a busy household.",
+      techStack: {
+        Firmware: [
+          "C++ on ESP32 with PlatformIO",
+          "Binary Fuse filter in LittleFS flash storage"
+        ],
+        Dashboard: [
+          "HTML, CSS and JavaScript served by the board"
+        ],
+        "Tools & case": [
+          "Python blocklist builder",
+          "Case generated with build123d"
+        ]
+      }
+    },
+  },
+
+  {
+    id: 34,
+    slug: "blink-crab",
+    role: "Solo fork of BLINK by Kfir Levy: added the characters, new pages and gift setup",
+    tldr: [
+      "AI coding plans run out mid-task, and checking what’s left means leaving your work.",
+      "A pixel crab on a small desk screen that shows what’s left, and tells you when Claude is waiting on you.",
+      "Three pages for Claude, Codex and local models, with setup for Windows and Mac."
+    ],
+    title: "Blink Crab: A Desk Pet That Watches Your AI Usage",
+    shortTitle: "Blink Crab",
+    date: "Dec 2026",
+    highlight: "A desk gadget that shows Claude Code, Codex and local model usage at a glance",
+    description: "A pixel crab that sits on your desk, shows how much of your AI plan is left and reacts while your agents work. With a robot for Codex and a llama for local models.",
+    category: "Hardware",
+    tags: [
+      "Embedded",
+      "AI Agents",
+      "Fork"
+    ],
+    tools: [
+      "ESP32",
+      "C++",
+      "Python"
+    ],
+    featured: true,
+    image: '/austin-portfolio/thumbs/blink-crab.webp',
+    video: "blink-crab/blink-crab-film.mp4",
+    videoPoster: "blink-crab/poster.jpg",
+    videoLoop: "blink-crab/blink-crab-film.mp4",
+    videoLoopPoster: 'thumbs/blink-crab.webp',
+    videoCaption: "The crab types while Claude works and cheers when it finishes. Made with the screen’s own drawing code and made-up numbers.",
+    gallery: [
+      {
+        src: "blink-crab/claude.webp",
+        label: "Claude",
+        note: "The 5-hour and weekly limits, and when each one resets."
+      },
+      {
+        src: "blink-crab/codex.webp",
+        label: "Codex",
+        note: "The same dials, with a robot."
+      },
+      {
+        src: "blink-crab/local.webp",
+        label: "Local models",
+        note: "Speed, tokens today and how busy the graphics card is."
+      },
+      {
+        src: "blink-crab/waiting.webp",
+        label: "It speaks up",
+        note: "The crab turns red when Claude is waiting on you."
+      }
+    ],
+    pipeline: [
+      {
+        name: "Usage on your computer",
+        detail: "Files and logs Claude Code and Codex already keep"
+      },
+      {
+        name: "Small helper app",
+        detail: "Turns them into daily totals and time left"
+      },
+      {
+        name: "ESP32 screen",
+        detail: "Draws the crab, the dials and the warnings"
+      }
+    ],
+    links: {
+      github: "https://github.com/Ausnguy/blink-crab",
+      demo: null,
+      caseStudy: true
+    },
+    caseStudy: {
+      problem: "AI coding tools have usage limits that reset on their own schedule, and long tasks often stop to wait for an answer nobody notices.",
+      approach: "I forked BLINK by Kfir Levy, an open-source usage display for a low-cost ESP32 touchscreen. On top of it I built an animated crab, forecasts of how much work is left, timers, unlockable outfits, holiday looks, and new pages for Codex and local models. I also packaged it as a gift with setup for Windows and Mac.",
+      results: "The screen shows limits, resets and token totals for each day, month and year. It turns red when Claude is waiting on you and cheers when a long prompt finishes. Usage numbers stay on your own computer.",
+      improvements: "It is an unofficial fork under a noncommercial license, and isn’t endorsed by Kfir Levy, Anthropic or OpenAI.",
+      techStack: "ESP32 touchscreen firmware, plus a helper app for Windows and Mac"
+    },
+  },
+
+  {
+    id: 33,
+    slug: "talon-dock",
+    role: "Solo hardware redesign, continuing from the TALON hackathon project",
+    tldr: [
+      "A drone that inspects power lines needs somewhere to live beside the line.",
+      "A 3D-printable dock whose roof opens with two small servos, designed in code and tested in simulation.",
+      "In simulation the roof opened and closed fully, even with weak servos, extra friction and a tilted table."
+    ],
+    title: "Talon Dock: A Drone Garage That Opens Itself",
+    shortTitle: "Talon Dock",
+    status: "wip",
+    date: "Nov 2026 – present",
+    highlight: "A printable drone dock you can open and explore in 3D in your browser",
+    metrics: [
+      {
+        display: "11",
+        label: "versions of the design so far"
+      },
+      {
+        display: "5 of 5",
+        label: "simulated conditions where the roof opened and closed"
+      },
+      {
+        display: "2",
+        label: "small servos move the whole roof"
+      }
+    ],
+    description: "A 3D-printed home for a drone, with a roof that opens on its own. Designed entirely in Python and checked in simulation before printing.",
+    category: "Hardware",
+    tags: [
+      "CAD",
+      "3D Printing",
+      "Simulation",
+      "Work in progress"
+    ],
+    tools: [
+      "Python",
+      "CAD",
+      "MuJoCo",
+      "C++",
+      "ESP32",
+      "PlatformIO"
+    ],
+    featured: true,
+    image: '/austin-portfolio/thumbs/talon-dock.webp',
+    video: "talon-dock/talon-dock-film.mp4",
+    videoPoster: "talon-dock/poster.jpg",
+    videoLoop: "talon-dock/talon-dock-loop.mp4",
+    videoLoopPoster: 'thumbs/talon-dock.webp',
+    videoCaption: "Render of an earlier version. The current design, version 11, is in the 3D viewer.",
+    gallery: [
+      {
+        src: "talon-dock/viewer.webp",
+        label: "Version 11 in the 3D viewer",
+        note: "Open the live viewer above to move the roof and see the mechanism inside."
+      }
+    ],
+    pipeline: [
+      {
+        name: "CAD in Python",
+        detail: "Every part and its fit comes from one script"
+      },
+      {
+        name: "Checks",
+        detail: "Clearances, printability and strength"
+      },
+      {
+        name: "Simulation",
+        detail: "Servo, crank and roof in MuJoCo"
+      },
+      {
+        name: "Print files",
+        detail: "Plates ready for the slicer, with small test pieces first"
+      }
+    ],
+    links: {
+      github: null,
+      demo: "/austin-portfolio/talon-dock/viewer.html",
+      caseStudy: true
+    },
+    caseStudy: {
+      problem: "At the hackathon the dock was the least finished part of TALON. It needed a roof that opens reliably, prints on a normal printer and holds itself shut.",
+      approach: "I rebuilt it as code, so changing one number updates every part. Two servos turn cranks that push the roof halves open. I tested the mechanism in a physics simulation with weaker servos, a heavier roof, triple friction and a tilted table, and wrote firmware that remembers the roof’s position after a power cut.",
+      results: "In simulation the roof opened and closed fully in all five conditions, and a servo that was deliberately too weak got stuck, as it should. The design comes with print files, a build guide and small test pieces to print first.",
+      improvements: "The firmware compiles and passes tests on a computer, but it hasn’t run on the real dock yet. Next is printing the test pieces and measuring the fit.",
+      techStack: "Python CAD, MuJoCo and finite element checks, C++ firmware for ESP32"
+    },
+  },
+
+  {
+    id: 32,
+    slug: "video-skills",
+    role: "Solo project",
+    tldr: [
+      "Good project videos take dozens of revisions, and most fix something that could have been caught earlier.",
+      "Two Claude Code skills: one makes launch videos for software, the other turns trip footage into a finished vlog.",
+      "Both are free to install, and check their own picture and sound before showing you a cut."
+    ],
+    title: "Launch Video and Vlog: Video Skills for Claude Code",
+    shortTitle: "Video skills",
+    date: "Dec 2026",
+    highlight: "Two open-source skills that plan, cut and check videos with Claude Code",
+    description: "Two open-source Claude Code skills. One makes launch videos for software projects, and the other turns a folder of trip footage into a vlog with a story.",
+    category: "Developer Tools",
+    tags: [
+      "AI Agents",
+      "Video",
+      "Open Source"
+    ],
+    tools: [
+      "Python",
+      "Claude Code",
+      "ffmpeg",
+      "Remotion",
+      "three.js"
+    ],
+    featured: true,
+    image: '/austin-portfolio/thumbs/video-skills.webp',
+    video: "video-skills/video-skills-film.mp4",
+    videoPoster: "video-skills/poster.jpg",
+    videoCaption: "The kind of post the launch-video skill is built for: real windows, typed text and a song. This one is for Interdomain.",
+    pipeline: [
+      {
+        name: "Look at the material",
+        detail: "The project’s code, or every clip and spoken word"
+      },
+      {
+        name: "Plan",
+        detail: "Story, beats and the song’s drops"
+      },
+      {
+        name: "Build the cut",
+        detail: "Captures, captions, transitions and sound"
+      },
+      {
+        name: "Check itself",
+        detail: "Stutter, flicker, loudness and facts"
+      },
+      {
+        name: "Review",
+        detail: "Notes in plain words, like talking to an editor"
+      }
+    ],
+    links: {
+      github: "https://github.com/Ausnguy/launch-video-skill",
+      demo: "https://github.com/Ausnguy/vlog-skill",
+      demoLabel: "Vlog skill",
+      caseStudy: true
+    },
+    caseStudy: {
+      problem: "My first launch film took 20 versions and my first vlog took eleven. Nearly every revision fixed something a better question or an automatic check would have caught.",
+      approach: "I turned those lessons into two skills. Launch Video reads a project, writes the script, captures the windows and cuts to the music. Vlog indexes the footage, transcribes it, plans a story, introduces people and picks where songs go. Both keep my taste in one file that anyone can edit.",
+      results: "Both skills are public and install as Claude Code plugins. They check the finished video for stutter, flicker, loudness and wrong facts, and the aim is a finished film in about three rounds of review.",
+      techStack: "Python, ffmpeg, Remotion, three.js, Whisper for transcripts"
+    },
+  },
+
+  {
+    id: 31,
+    slug: "video-text",
+    role: "Solo project",
+    tldr: [
+      "Most transcription tools make you upload your video to someone else’s server.",
+      "A desktop app that transcribes video on your own computer and can answer questions about it.",
+      "Exports text, subtitles or a folder of frames with the transcript."
+    ],
+    title: "Video-Text: Private Video Transcription",
+    shortTitle: "Video-Text",
+    date: "Nov 2026",
+    highlight: "Transcribes video offline, then lets you ask an AI about it",
+    description: "Drop in a video or audio file and get a transcript, subtitles and key frames. Transcription runs on your own computer.",
+    category: "Developer Tools",
+    tags: [
+      "AI",
+      "Desktop App"
+    ],
+    tools: [
+      "Python",
+      "Whisper",
+      "Flask",
+      "JavaScript"
+    ],
+    featured: false,
+    image: '/austin-portfolio/thumbs/video-text.webp',
+    pipeline: [
+      {
+        name: "Drop in a file",
+        detail: "Video or audio"
+      },
+      {
+        name: "Transcribe",
+        detail: "Whisper on the graphics card, or the processor if there isn’t one"
+      },
+      {
+        name: "Pick key frames",
+        detail: "Smart detection or a fixed interval"
+      },
+      {
+        name: "Export or ask",
+        detail: ".txt, .srt, .vtt or .zip, or a question to an AI model"
+      }
+    ],
+    imageCaption: "A video goes in, text comes out.",
+    gallery: [
+      { src: 'video-text/app.webp', label: 'The app', note: 'Drop in a file, pick a model and transcribe. Files stay on your computer.' },
+    ],
+    links: {
+      github: null,
+      demo: null,
+      caseStudy: true
+    },
+    caseStudy: {
+      problem: "I wanted to search and quote videos without uploading them anywhere.",
+      approach: "A small Flask app opens in its own window and runs faster-whisper locally. It tests the graphics card first and falls back to the processor. It can also save frames and send them with the transcript to an AI model in small batches, using a local model by default.",
+      results: "It produces plain text, timestamps, subtitle files and a zip of frames with the transcript, and answers questions about the video.",
+      improvements: "The code isn’t public yet.",
+      techStack: "Python, Flask, faster-whisper, PyAV and pywebview"
     },
   },
 
@@ -480,7 +1139,7 @@ export const projects = [
   },
 ];
 
-export const categories = ['All', 'Full-Stack', 'Data Engineering', 'Research', 'Web', 'Dashboard'];
+export const categories = ['All', 'Full-Stack', 'Data Engineering', 'Hardware', 'Developer Tools', 'Research', 'Web', 'Dashboard'];
 
 export const getProjectBySlug = (slug) => {
   return projects.find((p) => p.slug === slug);

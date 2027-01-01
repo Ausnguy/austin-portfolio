@@ -1,11 +1,12 @@
 import Timeline from '../components/Timeline';
 import { Sheet, Row, Cell, useSheet } from '../components/workbook';
 import { experiences } from '../data/experience';
-import { getSpotlightProject } from '../data/projects';
+import { getProjectBySlug } from '../data/projects';
 
 const Experience = () => {
   useSheet('A1', '=SORT(roles, start_date, -1)', 'Experience');
-  const spotlight = getSpotlightProject();
+  const spotlight = getProjectBySlug('casequest-2026');
+  const talon = getProjectBySlug('project-talon');
 
   const timelineRows = [
     ...experiences.map((exp) => ({
@@ -21,6 +22,13 @@ const Experience = () => {
       period: 'October 23–24, 2026',
       start: '2026-10',
       end: '2026-10',
+    },
+    {
+      label: 'UH Code Coogs Hackathon',
+      detail: `${talon.shortTitle}, built with a team of ${talon.team.length} in 18.5 hours`,
+      period: 'November 13, 2026',
+      start: '2026-11',
+      end: '2026-11',
     },
   ];
 
